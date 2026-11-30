@@ -35,14 +35,11 @@
     var bt = document.querySelector('#bP .btext');
     if (bt && window.Typer) Typer.prep(bt);
     // the door with the blue bow covers the card until the guest taps it
-    var card = $('bP'), host = $('bPrib'), hint = $('bPhint');
-    if (!card || !host || !window.Door) return;
-    Door.cover(host);
-    var done = false;
-    if (hint) { hint.textContent = 'TAP TO OPEN'; hint.style.cssText = 'display:block;z-index:8;background:rgba(98,16,32,.72);border-color:rgba(255,255,255,.8);color:#fff'; }
-    function go() { if (done) return; done = true; if (hint) hint.style.display = 'none';
-      Door.play(host, function () { Ribbon.reveal(card); window.dispatchEvent(new CustomEvent('cardopened', { detail: 'b' })); if (bt && window.Typer) setTimeout(function () { Typer.play(bt); }, 500); }); }
-    card.addEventListener('click', go); if (hint) hint.addEventListener('click', go);
+    /* no cover on this card: the ribbon opening is the only intro. The card is open straight away
+       and its wording writes itself in when the guest scrolls to it */
+    var hint = $('bPhint'); if (hint) hint.style.display = 'none';
+    window.dispatchEvent(new CustomEvent('cardopened', { detail: 'b' }));
+    if (bt && window.Typer) { if (Typer.whenSeen) Typer.whenSeen(bt, $('bP')); else Typer.play(bt); }
   }
 
   /* blue and silver butterflies flying on every Barne page, the same flight and wing beat as the Zafaf card */

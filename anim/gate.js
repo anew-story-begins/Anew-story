@@ -5,7 +5,7 @@
   var SHEET = 'https://script.google.com/macros/s/NEW-WEB-APP-ADDRESS/exec';
   function $(id) { return document.getElementById(id); }
   var ORDER = ['m', 'z', 'b'], PAGES = { m: ['mP', 'mD', 'mR'], b: ['bP', 'bD', 'bR'], z: ['p2', 'pMsg', 'p3', 'p4', 'p5'] };
-  var inv = { m: false, b: false, z: false }, opened = { m: false, b: false, z: false }, known = false;
+  var inv = { m: false, b: false, z: false }, opened = { m: true, b: true, z: true }   /* no card covers: the ribbon opening is the only intro */, known = false;
   function sec(id) { var e = $(id); return e && e.closest('.scr'); }
 
   var css = document.createElement('style');
@@ -62,7 +62,7 @@
   function start(d) {
     known = true;
     if (d && d.ok) { inv.m = !!d.mehndi; inv.b = !!d.barne; inv.z = d.zafaf !== false; } else inv.z = true;   // no personal link: the Zafaf card as before
-    if (inv.z) zafafCover();
+    opened.z = true;   /* no envelope cover on the Zafaf card */
     apply();
   }
   apply();

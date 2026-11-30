@@ -35,14 +35,11 @@
     var mt = document.querySelector('#mP .mtext');
     if (mt && window.Typer) Typer.prep(mt);
     // the henna covers the card until the guest taps it: the glow runs through the design and it slides away
-    var card = $('mP'), host = $('mPhen');
-    if (!card || !host || !window.Henna) return;
-    var done = false, hint = $('mPhint');
-    Henna.cover(host);
-    if (hint) { hint.textContent = 'TAP TO OPEN'; hint.style.cssText = 'display:block;z-index:8;background:rgba(74,92,78,.8);border-color:rgba(226,236,228,.9);color:#f4f8f5'; }
-    function go() { if (done) return; done = true; if (hint) hint.style.display = 'none';
-      Henna.play(host, function () { Ribbon.reveal(card); window.dispatchEvent(new CustomEvent('cardopened', { detail: 'm' })); if (mt && window.Typer) setTimeout(function () { Typer.play(mt); }, 500); }); }
-    card.addEventListener('click', go); if (hint) hint.addEventListener('click', go);
+    /* no cover on this card: the ribbon opening is the only intro. The card is open straight away
+       and its wording writes itself in when the guest scrolls to it */
+    var hint = $('mPhint'); if (hint) hint.style.display = 'none';
+    window.dispatchEvent(new CustomEvent('cardopened', { detail: 'm' }));
+    if (mt && window.Typer) { if (Typer.whenSeen) Typer.whenSeen(mt, $('mP')); else Typer.play(mt); }
   }
 
   /* the gold Zafaf butterflies flying on every Mehndi page, the same flight and wing beat as the Zafaf card */
