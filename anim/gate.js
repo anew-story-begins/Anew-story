@@ -13,7 +13,7 @@
     '.gx svg{width:20px;height:20px;animation:gxb 1.6s ease-in-out infinite;filter:drop-shadow(0 0 3px rgba(255,255,255,.8))}' +
     '@keyframes gxb{0%,100%{transform:translateY(-3px);opacity:.55}50%{transform:translateY(4px);opacity:1}}@media(prefers-reduced-motion:reduce){.gx svg{animation:none}}';
   document.head.appendChild(css);
-  var COL = { pI: '#8a6a35', mP: '#4b6a70', mD: '#4b6a70', mR: '#4b6a70', bP: '#7a1626', bD: '#7a1626', bR: '#7a1626', p2: '#f3e2c0', pMsg: '#f3e2c0', p3: '#f3e2c0', p4: '#f3e2c0', p5: '#f3e2c0' };
+  var COL = { pI: '#8a6a35', mP: '#4b6a70', mD: '#4b6a70', mR: '#4b6a70', bP: '#7a1626', bD: '#7a1626', bR: '#7a1626', p2: '#8a6a2c', pMsg: '#8a6a2c', p3: '#8a6a2c', p4: '#8a6a2c', p5: '#8a6a2c' };
 
   function visible() { return [].slice.call(document.querySelectorAll('.scr')).filter(function (s) { return s.style.display !== 'none' && getComputedStyle(s).display !== 'none' && s.querySelector('.ph'); }); }
   function closedFirst(ph) { for (var k in PAGES) if (PAGES[k][0] === ph.id && !opened[k]) return true; return false; }
