@@ -48,17 +48,17 @@
   /* blue and silver butterflies flying on every Barne page, the same flight and wing beat as the Zafaf card */
   function bfB() {
     if (typeof window.bfh !== 'function') return '';
-    return bfh().replace(/url\(#wg\)/g, 'url(#bwg)').replace(/#6b4207/g, '#34558f').replace(/#7a4a0a/g, '#4d6fae').replace(/#fff6d0/g, '#ffffff')
+    return bfh(); /* gold butterflies on the cream and maroon Walima card */ return bfh().replace(/url\(#wg\)/g, 'url(#bwg)').replace(/#6b4207/g, '#34558f').replace(/#7a4a0a/g, '#4d6fae').replace(/#fff6d0/g, '#ffffff')
       .replace(/#8a5a10/g, '#7d9bd2').replace(/#fff0a8/g, '#f1f6ff').replace(/#4a2a05/g, '#203660').replace(/#5a3408/g, '#28426f').replace(/#3a2004/g, '#1a2c4f');
   }
   function butterflies() {
     var red = matchMedia('(prefers-reduced-motion: reduce)').matches, svg = bfB(); if (!svg) return;
-    var GC = ['#ffffff', '#eaf1ff', '#c7d9fb', '#a9c4f2', '#f6f9ff'];
+    var GC = ['#fff6cf', '#f3d98a', '#e2bb5e', '#ffffff', '#f3c98a'];
     [['bP', [{ ax: 105, ay: 230, fx: .33, fy: .25, p: .6 }, { ax: 90, ay: 200, fx: .28, fy: .31, p: 3.6 }]],
      ['bD', [{ ax: 110, ay: 250, fx: .31, fy: .22, p: 2.1 }]],
      ['bR', [{ ax: 110, ay: 250, fx: .3, fy: .24, p: 4.4 }]]].forEach(function (cfg) {
       var ph = $(cfg[0]); if (!ph) return;
-      var W = 345, dp = Math.min(window.devicePixelRatio || 1, 3), cv = document.createElement('canvas');
+      var W = 388.3, dp = Math.min(window.devicePixelRatio || 1, 3), cv = document.createElement('canvas');
       cv.className = 'bfcv'; cv.width = W * dp; cv.height = 690 * dp; ph.appendChild(cv);
       var cx = cv.getContext('2d'), G = [], vis = false;
       if (window.IntersectionObserver) new IntersectionObserver(function (e) { vis = e[0].isIntersecting; }).observe(ph); else vis = true;
