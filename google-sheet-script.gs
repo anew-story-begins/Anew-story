@@ -9,9 +9,9 @@
  * WhatsApp with a ready message to that guest.
  * When a guest answers on the website, Answer / Answered on (and Note) fill in by themselves.
  */
-var SITE = 'https://NEW-SITE-ADDRESS/';   // set to the new GitHub Pages address
+var SITE = 'https://anew-story-begins.github.io/Anew-story/';
 // Wedding WhatsApp group (guests who turn on Updates & Reminders are invited to join it)
-var GROUP = 'https://chat.whatsapp.com/NEW-GROUP-LINK';   // set to the new WhatsApp group link
+var GROUP = 'https://chat.whatsapp.com/NEW-GROUP-LINK';   // replace with your WhatsApp group link (optional)
 var HEAD = ['Zafaf', 'Walima', 'Mehndi n Khato', 'Name', 'WhatsApp', 'Ladies', 'Gents', 'Children', 'Code', 'Invite link', 'Send invite', 'Answer', 'Answered on', 'Note', 'Coming: Ladies', 'Coming: Gents', 'Coming: Children', 'Coming: Total', 'Send reminder', 'Invite sent?', 'Reminder sent?', 'Wants updates', 'Wants reminder', 'Send update'];
 var C = { zinv: 1, binv: 2, minv: 3, name: 4, phone: 5, ladies: 6, gents: 7, children: 8, code: 9, link: 10, send: 11, answer: 12, at: 13, note: 14, cl: 15, cg: 16, cc: 17, ct: 18, rem: 19, isent: 20, rsent: 21, wup: 22, wrem: 23, upd: 24 };
 // Walima (internally 'barne') and Mehndi n Khato (internally 'mehndi') each have their own tab with their own numbers and answers
