@@ -4,7 +4,7 @@
 (function () {
   var SHEET = 'https://script.google.com/macros/s/NEW-WEB-APP-ADDRESS/exec';
   function $(id) { return document.getElementById(id); }
-  var ORDER = ['m', 'z', 'b'], PAGES = { m: ['mP', 'mD', 'mR'], b: ['bP', 'bD', 'bR'], z: ['p2', 'pMsg', 'p3', 'p4', 'p5'] };
+  var ORDER = ['m', 'z', 'b'], PAGES = { m: ['mP', 'mD', 'mR'], b: ['bP', 'bD', 'bR'], z: ['pMsg', 'p3', 'p4', 'p5'] };
   var inv = { m: false, b: false, z: false }, opened = { m: true, b: true, z: true }   /* no card covers: the ribbon opening is the only intro */, known = false;
   function sec(id) { var e = $(id); return e && e.closest('.scr'); }
 
@@ -65,6 +65,7 @@
     opened.z = true;   /* no envelope cover on the Zafaf card */
     apply();
   }
+  (function () { var e = $('p2'); if (e) { e.closest('.scr').style.display = 'none'; e.closest('.scr').classList.add('gone'); } })();   /* Zafaf cover page removed */
   apply();
   var it = document.querySelector('#pI .itext'); if (it && window.Typer) Typer.whenSeen(it, $('pI'));   /* the introduction types itself in */
   if (!code) { start(null); return; }
