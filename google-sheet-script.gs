@@ -316,7 +316,8 @@ function sendKey() {
   if (!k) { k = Utilities.getUuid().replace(/-/g, '').slice(0, 20); pr.setProperty('SEND_KEY', k); }
   return k;
 }
-function sendPageUrl() { var u = ScriptApp.getService().getUrl(); return u ? u + '?action=send&k=' + sendKey() : ''; }
+var WEBAPP = 'https://script.google.com/macros/s/AKfycbwuvZbekDX9aSiS2oF7AhW2mTzWxUNwgvqHwbuwOkm1-fpn_Bffhw7hJOFWpvNjJEWm/exec';   // the deployed web app (Who has access: Anyone)
+function sendPageUrl() { var u = WEBAPP || ScriptApp.getService().getUrl(); return u ? u + '?action=send&k=' + sendKey() : ''; }
 function showSendLink() {
   var u = sendPageUrl(), sh = summary();
   sh.getRange('A28').setValue('Phone sending page (private, do not share):').setFontWeight('bold');

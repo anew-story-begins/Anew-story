@@ -2,7 +2,7 @@
    Its details come only from the sheet, which sends them only to invited guests.
    Guests not invited to Zafaf see only the Barne card. Does not change the Zafaf pages. */
 (function () {
-  var SHEET = 'https://script.google.com/macros/s/NEW-WEB-APP-ADDRESS/exec';
+  var SHEET = 'https://script.google.com/macros/s/AKfycbwuvZbekDX9aSiS2oF7AhW2mTzWxUNwgvqHwbuwOkm1-fpn_Bffhw7hJOFWpvNjJEWm/exec';
   function $(id) { return document.getElementById(id); }
   var code = (function () { try { var g = new URLSearchParams(location.search).get('g') || ''; if (/^[a-z0-9]{6,12}$/.test(g)) return g; return localStorage.getItem('guestCode') || ''; } catch (e) { return ''; } })();
   var opened = /(^|[#&])r(&|$)/.test(location.hash) || /(^|[#&])r(&|$)/.test(sessionStorage.getItem('openHash') || '');
