@@ -126,7 +126,7 @@ var preF=null;function openInvite(src,hidden){var f=document.createElement('ifra
 document.getElementById('tap').addEventListener('click',()=>{if(!document.documentElement.classList.contains('kready')||open)return;open=true;render();if(window.RibbonGate)RibbonGate.play();if(open){if(!KEYONLY&&!WS.isOn()){WS.setPref('on');WS.prime();setTimeout(function(){if(!WS.isOn())WS.start()},300)}}document.body.classList.toggle('go',open);clearTimeout(goNext);if(!open&&preF){preF.remove();preF=null}
  if(open){const[x,y]=holePos(),vf=document.documentElement;vf.style.setProperty('--gx',x+'px');vf.style.setProperty('--gy',y+'px');
   /* the invitation starts loading straight away, hidden behind the unlock, so it is ready when the gold glow comes */
-  if(!KEYONLY&&!preF)preF=openInvite('invitation.html'+(location.search?location.search+'&':'?')+'v=20#g='+x+','+y+'&pre',true);
+  if(!KEYONLY&&!preF)preF=openInvite('invitation.html'+(location.search?location.search+'&':'?')+'v='+Date.now()+'#g='+x+','+y+'&pre',true);
   goNext=setTimeout(()=>{if(KEYONLY){try{parent.postMessage({keydone:1},'*')}catch(e){}return}if(preF){preF.style.opacity='0';preF.style.transition='opacity .65s ease-in-out';preF.style.visibility='visible';void preF.offsetWidth;preF.style.opacity='1';try{preF.contentWindow.postMessage({inviteShown:1},'*')}catch(e){}}},2650)}});render();
 </script><script src="vendor/gsap.min.js?v=20"></script><script src="anim/opening.js?v=10"></script><script src="anim/ribbon.js?v=22"></script><script>
 /* Barne-only guests (not invited to Zafaf): instead of the key door, the Barne card waits wrapped in a gold ribbon.
