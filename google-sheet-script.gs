@@ -447,7 +447,7 @@ function doGet(e) {
     }
     if (p.action === 'note_open') {
       var t = clean(p.text, 500); if (!t) return reply({ ok: false });
-      if (row) sh.getRange(row, C.note).setValue(t);
+      if (row) { var nc = sh.getRange(row, C.note), old = String(nc.getValue() || '').trim(); nc.setValue(old ? old + '\n' + t : t); }   // notes from every card are kept, one per line
       else log('Other notes', ['Date', 'Name', 'Note'], [new Date(), clean(p.name, 80), t]);
       return reply({ ok: true });
     }
