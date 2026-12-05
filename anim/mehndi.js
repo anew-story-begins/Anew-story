@@ -25,7 +25,7 @@
   }).catch(function () { window.dispatchEvent(new CustomEvent('cardsready', { detail: 'mehndi' })); });
 
   function hideZafaf() {
-    ['p2', 'pMsg', 'p3', 'p4', 'p5'].forEach(function (id) { var e = $(id); if (e) e.closest('.scr').style.display = 'none'; });
+    ['p2', 'pMsg', 'p3', 'p4'].forEach(function (id) { var e = $(id); if (e) e.closest('.scr').style.display = 'none'; });
     document.querySelectorAll('#menu .it[data-go]').forEach(function (b) { if (!/^[bm][PDR]$/.test(b.dataset.go)) b.style.display = 'none'; });
     window.scrollTo(0, 0);
   }
@@ -45,7 +45,7 @@
   /* the gold Zafaf butterflies flying on every Mehndi page, the same flight and wing beat as the Zafaf card */
   function bfB() {
     if (typeof window.bfh !== 'function') return '';
-    /* silver butterflies to match the Mehndi n Khato card */
+    /* silver butterflies to match the Mehndi & Khato card */
     return bfh().replace('<svg viewBox="0 0 120 110" width="20" height="18.5">', '<svg viewBox="0 0 120 110" width="20" height="18.5"><defs><linearGradient id="swg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#d9e3e5"/><stop offset="1" stop-color="#9fb3b7"/></linearGradient></defs>')
       .replace(/url\(#wg\)/g, 'url(#swg)').replace(/#6b4207/g, '#6f8a8f').replace(/#7a4a0a/g, '#86a0a5').replace(/#fff6d0/g, '#ffffff')
       .replace(/#8a5a10/g, '#9fb3b7').replace(/#fff0a8/g, '#ffffff').replace(/#4a2a05/g, '#4e676c').replace(/#5a3408/g, '#5d777c').replace(/#3a2004/g, '#3f5559');
@@ -89,6 +89,7 @@
   function when() { if (!B.date) return null; var d = new Date(B.date + 'T' + (B.time || '00:00') + ':00+03:00'); return isNaN(d) ? null : d; }
   function fmtTime(t) { if (!t) return ''; var p = t.split(':'), h = +p[0]; return ((h % 12) || 12) + ':' + (p[1] || '00') + ' ' + (h < 12 ? 'AM' : 'PM'); }
   function fillDetails() {
+    if (!B.venue) { B.venue = 'Badri Manzil'; if (!B.address) B.address = 'Mikocheni B'; }   /* the Mehndi & Khato venue until the sheet says otherwise */
     var d = when();
     $('mDate').textContent = d ? d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'To be announced';
     $('mTime').textContent = B.time ? fmtTime(B.time) : 'To be announced';
@@ -98,7 +99,7 @@
     if (B.map || B.venue || B.address) { m.href = B.map || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((B.venue + ' ' + B.address).trim())); m.style.display = ''; }
     else m.style.display = 'none';
     var V = $('mtVenue'), D2 = $('mtDate'), T2 = $('mtTime');
-    if (V && B.venue) V.textContent = B.venue; if (D2 && d) D2.textContent = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); if (T2 && B.time) T2.textContent = fmtTime(B.time);
+    if (V && B.venue) V.textContent = B.venue + (B.address ? ', ' + B.address : ''); if (D2 && d) D2.textContent = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); if (T2 && B.time) T2.textContent = fmtTime(B.time);
     tick(); setInterval(tick, 1000);
   }
   function tick() {
@@ -117,8 +118,8 @@
     $('mrName').value = guestName; $('mrName').readOnly = !!guestName;
     opts('mrG', B.gents); opts('mrL', B.ladies); opts('mrC', B.children);
     var c = []; if (B.gents) c.push(B.gents + (B.gents == 1 ? ' Gent' : ' Gents')); if (B.ladies) c.push(B.ladies + (B.ladies == 1 ? ' Lady' : ' Ladies')); if (B.children) c.push(B.children + (B.children == 1 ? ' Child' : ' Children'));
-    $('mrInv').textContent = 'Dear ' + (guestName || 'Guest') + (c.length ? ', your Mehndi n Khato invitation is for ' + c.join(', ') + '.' : '.');
-    var A = { 'Joyfully accepts': 'yes', 'Maybe': 'maybe', 'Regretfully declines': 'no' }; if (A[B.answer]) { $('mrAttend').value = A[B.answer]; $('mrMsg').textContent = 'Your Mehndi n Khato RSVP is saved. You can change it and send again.'; }
+    $('mrInv').textContent = 'Dear ' + (guestName || 'Guest') + (c.length ? ', your Mehndi & Khato invitation is for ' + c.join(', ') + '.' : '.');
+    var A = { 'Joyfully accepts': 'yes', 'Maybe': 'maybe', 'Regretfully declines': 'no' }; if (A[B.answer]) { $('mrAttend').value = A[B.answer]; $('mrMsg').textContent = 'Your Mehndi & Khato RSVP is saved. You can change it and send again.'; }
     $('mrAttend').addEventListener('change', function () { var no = this.value === 'no'; ['mrG', 'mrL', 'mrC'].forEach(function (id) { $(id).disabled = no; }); });
     $('mrForm').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -130,7 +131,7 @@
       var q = 'g=' + code + '&action=rsvp_open&fn=mehndi&answer=' + att + '&gents=' + g + '&ladies=' + l + '&children=' + ch + '&name=' + encodeURIComponent(guestName);
       fetch(SHEET + '?' + q, { mode: 'no-cors' }).then(function () {
         btn.disabled = false;
-        msg.textContent = { yes: 'Thank you! We can’t wait to celebrate the Mehndi n Khato with you.', maybe: 'Thank you. We hope you can make it to the Mehndi n Khato!', no: 'Thank you for letting us know. You will be missed!' }[att];
+        msg.textContent = { yes: 'Thank you! We can’t wait to celebrate the Mehndi & Khato with you.', maybe: 'Thank you. We hope you can make it to the Mehndi & Khato!', no: 'Thank you for letting us know. You will be missed!' }[att];
       }, function () { btn.disabled = false; msg.textContent = 'Could not send. Please check your internet and try again.'; });
     });
   }

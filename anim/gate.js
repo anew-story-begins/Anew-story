@@ -1,11 +1,11 @@
 /* Page order and locking for the invitation.
-   Order: introduction, then the guest's cards (Mehndi n Khato, Zafaf, Walima). Each card stays closed until the guest taps it,
+   Order: introduction, then the guest's cards (Mehndi & Khato, Zafaf, Walima). Each card stays closed until the guest taps it,
    and nothing below a closed card is shown, so nobody can scroll past it. A scroll indicator sits at the bottom of every open page. */
 (function () {
   var SHEET = 'https://script.google.com/macros/s/AKfycbwuvZbekDX9aSiS2oF7AhW2mTzWxUNwgvqHwbuwOkm1-fpn_Bffhw7hJOFWpvNjJEWm/exec';
   function $(id) { return document.getElementById(id); }
-  var ORDER = ['m', 'z', 'b'], PAGES = { m: ['mP', 'mD', 'mR'], b: ['bP', 'bD', 'bR'], z: ['pMsg', 'p3', 'p4', 'p5'] };
-  var inv = { m: false, b: false, z: false }, opened = { m: true, b: true, z: true }   /* no card covers: the ribbon opening is the only intro */, known = false;
+  var ORDER = ['m', 'z', 'b', 'w'], PAGES = { m: ['mP', 'mD', 'mR'], b: ['bP', 'bD', 'bR'], z: ['pMsg', 'p3', 'p4'], w: ['p5'] };   /* w: WhatsApp & reminders, last, for every guest */
+  var inv = { m: false, b: false, z: false, w: true }, opened = { m: true, b: true, z: true, w: true }   /* no card covers: the ribbon opening is the only intro */, known = false;
   function sec(id) { var e = $(id); return e && e.closest('.scr'); }
 
   var css = document.createElement('style');

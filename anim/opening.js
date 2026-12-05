@@ -17,7 +17,7 @@
       gsap.fromTo('#bd1', { opacity: 0 }, { opacity: 1, duration: 1.2, ease: 'power2.out' });
       gsap.fromTo('#rgIn', { opacity: 0, scale: 1.03 }, { opacity: 1, scale: 1, duration: 1.3, ease: 'power2.out' });
       gsap.fromTo('#rgBow', { y: -8, opacity: 0 }, { y: 0, opacity: 1, duration: 1.1, delay: .35, ease: 'power2.out' });
-      gsap.to('#rgBowIn', { scale: 1.012, duration: 2.6, yoyo: true, repeat: -1, ease: 'sine.inOut', transformOrigin: '50% 58%' });
+
     }
   }
   img.onload = img.onerror = entrance; img.src = 'assets/ribbon_door.jpg?v=6';
@@ -28,39 +28,32 @@
     for (var i = 0; i < 26; i++) {
       var d = document.createElement('i'); d.className = 'rgS'; st.appendChild(d);
       var a = Math.random() * 6.283, r = 30 + Math.random() * 150;
-      gsap.fromTo(d, { x: 195, y: 427, opacity: 1, scale: .5 + Math.random() },
-        { x: 195 + Math.cos(a) * r, y: 427 + Math.sin(a) * r, opacity: 0, duration: .9 + Math.random() * .8, delay: Math.random() * .3, ease: 'power2.out',
+      gsap.fromTo(d, { x: 195, y: 422, opacity: 1, scale: .5 + Math.random() },
+        { x: 195 + Math.cos(a) * r, y: 422 + Math.sin(a) * r, opacity: 0, duration: .9 + Math.random() * .8, delay: Math.random() * .3, ease: 'power2.out',
           onComplete: function () { this.targets()[0].remove(); } });
     }
   }
 
+  /* opens like the door video: a sparkle at the knot, the bow parts down the middle, each half slips
+     outward and falls away to its side, then the two panels slide open onto the invitation */
   function play() {
     var hint = $('rgHint'); if (hint) hint.style.opacity = '0';
-    if (!window.gsap || reduce) { $('rgBow').style.opacity = 0; $('rgGlow').style.opacity = 1; return; }
-    gsap.killTweensOf('#rgBowIn');
-    /* timed to the reference video (tap = 0s):
-       0.35-1.05 the loops tighten   1.05-1.75 they pull through and collapse into the knot
-       1.05-2.45 one long loose end slides down and hangs   2.45-3.10 everything dissolves into the invitation */
-    var O = '50% 39.6%';
-
-    /* the whole bow moves as one piece while it can be seen, so nothing ever comes apart on screen */
-    gsap.set('#rgBow', { transformOrigin: '50% 39.6%' });
+    if (!window.gsap || reduce) { $('rgBow').style.opacity = 0; return; }
+    var W = 390, H = 844, half = W * .5;
     gsap.timeline()
-      .add(sparkles, .05)
-      /* a little tug on the knot ... */
-      .to('#rgBow', { scale: .965, rotation: -1.2, duration: .22, ease: 'sine.inOut' }, .3)
-      /* ... then the bow slackens and starts to open */
-      .to('#rgBow', { scaleX: 1.05, scaleY: .955, rotation: 1.4, y: 5, duration: .6, ease: 'sine.out' }, .52)
-      .to('#rgBow', { scaleX: 1.09, scaleY: .92, rotation: -.8, y: 10, duration: .55, ease: 'sine.inOut' }, 1.12)
-      /* the glow blooms from the knot and covers it ... */
-      .add(sparkles, 1.15)
-      .fromTo('#rgKG', { opacity: 0, scale: .08 }, { opacity: 1, scale: .95, duration: .55, ease: 'sine.out' }, 1.15)
-      /* ... and inside the light the bow pulls through and is gone */
-      .to('#rgBow', { scaleX: .5, scaleY: .75, duration: .35, ease: 'power1.in' }, 1.72)
-      .to('#rgBow', { opacity: 0, duration: .3, ease: 'sine.in' }, 1.75)
-      .to('#rgKG', { scale: 2.4, duration: .85, ease: 'sine.inOut' }, 1.95)
-      .to('#stage', { opacity: 0, duration: .65, ease: 'sine.inOut' }, 2.65);
+      .add(sparkles, 0)
+      .fromTo('#rgBow', { filter: 'brightness(1)' }, { filter: 'brightness(1.2)', duration: .25, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 0)
+      .to('#rgHL', { x: -W * .025, rotation: -2, duration: .3, ease: 'sine.out', transformOrigin: '50% 40%' }, .35)
+      .to('#rgHR', { x: W * .025, rotation: 2, duration: .3, ease: 'sine.out', transformOrigin: '50% 40%' }, .38)
+      .to('#rgHL', { y: H * .55, x: -W * .09, rotation: -13, duration: 1.1, ease: 'power2.in' }, .62)
+      .to('#rgHR', { y: H * .55, x: W * .09, rotation: 13, duration: 1.1, ease: 'power2.in' }, .68)
+      .to('#rgHL,#rgHR', { opacity: 0, duration: .55, ease: 'sine.in' }, 1.15)
+      .to('#rgL', { x: -half, duration: 1.5, ease: 'power2.inOut' }, 1.45)
+      .to('#rgR', { x: half, duration: 1.5, ease: 'power2.inOut' }, 1.45)
+      .to('#rgSL,#rgSR', { opacity: 1, duration: 1.2, ease: 'sine.inOut' }, 1.45)
+      .fromTo('#rgLight', { scale: 1.12 }, { scale: 1, duration: 2, ease: 'power1.out' }, 1.45)
+      .to('#stage', { opacity: 0, duration: .7, ease: 'sine.inOut' }, 3.4);
   }
-  window.RIBBON_DONE_AT = 2650;
+  window.RIBBON_DONE_AT = 3450;
   window.RibbonGate = { play: play };
 })();
