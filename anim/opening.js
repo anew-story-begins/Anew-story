@@ -9,20 +9,18 @@
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function $(id) { return document.getElementById(id); }
 
-  /* entrance: wait for the panel picture, then fade in (never half-loaded) */
-  var img = new Image(), shown = false;
+  /* entrance: wait until the panels AND the bow have arrived, then show everything together in one soft fade */
+  var need = ['assets/ribbon_door.jpg?v=6', 'assets/ribbon_full.webp?v=2', 'assets/intro_page.jpg?v=1'], left = need.length, shown = false;
   function entrance() {
     if (shown) return; shown = true;
     root.classList.add('ready', 'kready');
     if (window.gsap && !reduce) {
-      gsap.fromTo('#bd1', { opacity: 0 }, { opacity: 1, duration: 1.2, ease: 'power2.out' });
-      gsap.fromTo('#rgIn', { opacity: 0, scale: 1.03 }, { opacity: 1, scale: 1, duration: 1.3, ease: 'power2.out' });
-      gsap.fromTo('#rgBow', { y: -8, opacity: 0 }, { y: 0, opacity: 1, duration: 1.1, delay: .35, ease: 'power2.out' });
-
+      gsap.fromTo('#stage', { opacity: 0 }, { opacity: 1, duration: .9, ease: 'power2.out' });
+      gsap.fromTo('#rgHint', { opacity: 0 }, { opacity: 1, duration: .6, delay: .7, ease: 'sine.out' });
     }
   }
-  img.onload = img.onerror = entrance; img.src = 'assets/ribbon_door.jpg?v=6';
-  setTimeout(entrance, 3500);
+  need.forEach(function (src) { var im = new Image(); im.onload = im.onerror = function () { if (--left === 0) entrance(); }; im.src = src; });
+  setTimeout(entrance, 4000);
 
   function sparkles() {
     if (!window.gsap) return;
@@ -52,7 +50,6 @@
       .to('#rgL', { x: -half, duration: 1.5, ease: 'power2.inOut' }, 1.45)
       .to('#rgR', { x: half, duration: 1.5, ease: 'power2.inOut' }, 1.45)
       .to('#rgSL,#rgSR', { opacity: 1, duration: 1.2, ease: 'sine.inOut' }, 1.45)
-      .fromTo('#rgLight', { scale: 1.12 }, { scale: 1, duration: 2, ease: 'power1.out' }, 1.45)
       .to('#stage', { opacity: 0, duration: .7, ease: 'sine.inOut' }, 3.4);
   }
   window.RIBBON_DONE_AT = 3450;

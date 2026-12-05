@@ -25,7 +25,7 @@
   }).catch(function () { window.dispatchEvent(new CustomEvent('cardsready', { detail: 'mehndi' })); });
 
   function hideZafaf() {
-    ['p2', 'pMsg', 'p3', 'p4'].forEach(function (id) { var e = $(id); if (e) e.closest('.scr').style.display = 'none'; });
+    ['p2', 'pMsg', 'p3', 'p4', 'p5'].forEach(function (id) { var e = $(id); if (e) e.closest('.scr').style.display = 'none'; });
     document.querySelectorAll('#menu .it[data-go]').forEach(function (b) { if (!/^[bm][PDR]$/.test(b.dataset.go)) b.style.display = 'none'; });
     window.scrollTo(0, 0);
   }
@@ -89,7 +89,8 @@
   function when() { if (!B.date) return null; var d = new Date(B.date + 'T' + (B.time || '00:00') + ':00+03:00'); return isNaN(d) ? null : d; }
   function fmtTime(t) { if (!t) return ''; var p = t.split(':'), h = +p[0]; return ((h % 12) || 12) + ':' + (p[1] || '00') + ' ' + (h < 12 ? 'AM' : 'PM'); }
   function fillDetails() {
-    if (!B.venue) { B.venue = 'Badri Manzil'; if (!B.address) B.address = 'Mikocheni B'; }   /* the Mehndi & Khato venue until the sheet says otherwise */
+    B.venue = 'Badri Manzil'; B.address = 'Mikocheni B';   /* the Mehndi & Khato venue (fixed; date and time come from the sheet) */
+    if (!/^https:/.test(B.map || '')) B.map = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Badri Manzil, Mikocheni B, Dar es Salaam');
     var d = when();
     $('mDate').textContent = d ? d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'To be announced';
     $('mTime').textContent = B.time ? fmtTime(B.time) : 'To be announced';

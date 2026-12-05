@@ -25,7 +25,7 @@
   }).catch(function () { window.dispatchEvent(new CustomEvent('cardsready', { detail: 'barne' })); });
 
   function hideZafaf() {
-    ['p2', 'pMsg', 'p3', 'p4'].forEach(function (id) { var e = $(id); if (e) e.closest('.scr').style.display = 'none'; });
+    ['p2', 'pMsg', 'p3', 'p4', 'p5'].forEach(function (id) { var e = $(id); if (e) e.closest('.scr').style.display = 'none'; });
     document.querySelectorAll('#menu .it[data-go]').forEach(function (b) { if (!/^[bm][PDR]$/.test(b.dataset.go)) b.style.display = 'none'; });
     window.scrollTo(0, 0);
   }
