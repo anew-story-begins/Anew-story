@@ -10,7 +10,7 @@
   function $(id) { return document.getElementById(id); }
 
   /* entrance: wait until the panels AND the bow have arrived, then show everything together in one soft fade */
-  var need = ['assets/ribbon_door.jpg?v=6', 'assets/ribbon_full.webp?v=2', 'assets/intro_page.jpg?v=1'], left = need.length, shown = false;
+  var need = ['assets/ribbon_door.jpg?v=6', 'assets/ribbon_full.webp?v=3', 'assets/intro_page.jpg?v=1'], left = need.length, shown = false;
   function entrance() {
     if (shown) return; shown = true;
     root.classList.add('ready', 'kready');
@@ -19,6 +19,7 @@
       gsap.fromTo('#rgHint', { opacity: 0 }, { opacity: 1, duration: .6, delay: .7, ease: 'sine.out' });
     }
   }
+  ['assets/intro_clean.jpg?v=1','assets/ibf0.png?v=1','assets/ibf1.png?v=1','assets/ibf2.png?v=1','assets/ibf3.png?v=1'].forEach(function (s) { new Image().src = s; });   /* warm the cache for the intro page */
   need.forEach(function (src) { var im = new Image(); im.onload = im.onerror = function () { if (--left === 0) entrance(); }; im.src = src; });
   setTimeout(entrance, 4000);
 
