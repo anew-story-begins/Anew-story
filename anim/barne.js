@@ -116,7 +116,7 @@
     opts('brG', B.gents); opts('brL', B.ladies); opts('brC', B.children);
     var c = []; if (B.gents) c.push(B.gents + (B.gents == 1 ? ' Gent' : ' Gents')); if (B.ladies) c.push(B.ladies + (B.ladies == 1 ? ' Lady' : ' Ladies')); if (B.children) c.push(B.children + (B.children == 1 ? ' Child' : ' Children'));
     $('brInv').textContent = 'Dear ' + (guestName || 'Guest') + (c.length ? ', your Walima invitation is for ' + c.join(', ') + '.' : '.');
-    var A = { 'Joyfully accepts': 'yes', 'Maybe': 'maybe', 'Regretfully declines': 'no' }; if (A[B.answer]) { $('brAttend').value = A[B.answer]; $('brMsg').textContent = 'Your Walima RSVP is saved. You can change it and send again.'; }
+    var A = { 'Joyfully accepts': 'yes', 'Maybe': 'maybe', 'Regretfully declines': 'no' }; if (A[B.answer]) { try { localStorage.setItem('rsvpAny_b', A[B.answer]); } catch (e) {} $('brAttend').value = A[B.answer]; $('brMsg').textContent = 'Your Walima RSVP is saved. You can change it and send again.'; }
     $('brAttend').addEventListener('change', function () { var no = this.value === 'no'; ['brG', 'brL', 'brC'].forEach(function (id) { $(id).disabled = no; }); });
     $('brForm').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -124,6 +124,7 @@
       if (!att) { msg.textContent = 'Please choose whether you will attend.'; $('brAttend').focus(); return; }
       var g = +$('brG').value || 0, l = +$('brL').value || 0, ch = +$('brC').value || 0;
       if (att !== 'no' && g + l + ch === 0) { msg.textContent = 'Please choose how many gents, ladies and children are coming.'; return; }
+      try { localStorage.setItem('rsvpAny_b', att); } catch (e) {}   /* lets the reminders switch know this guest has answered */
       btn.disabled = true; msg.textContent = 'Sending…';
       var q = 'g=' + code + '&action=rsvp_open&fn=barne&answer=' + att + '&gents=' + g + '&ladies=' + l + '&children=' + ch + '&name=' + encodeURIComponent(guestName);
       fetch(SHEET + '?' + q, { mode: 'no-cors' }).then(function () {

@@ -119,7 +119,7 @@
     opts('mrG', B.gents); opts('mrL', B.ladies); opts('mrC', B.children);
     var c = []; if (B.gents) c.push(B.gents + (B.gents == 1 ? ' Gent' : ' Gents')); if (B.ladies) c.push(B.ladies + (B.ladies == 1 ? ' Lady' : ' Ladies')); if (B.children) c.push(B.children + (B.children == 1 ? ' Child' : ' Children'));
     $('mrInv').textContent = 'Dear ' + (guestName || 'Guest') + (c.length ? ', your Mehndi & Khato invitation is for ' + c.join(', ') + '.' : '.');
-    var A = { 'Joyfully accepts': 'yes', 'Maybe': 'maybe', 'Regretfully declines': 'no' }; if (A[B.answer]) { $('mrAttend').value = A[B.answer]; $('mrMsg').textContent = 'Your Mehndi & Khato RSVP is saved. You can change it and send again.'; }
+    var A = { 'Joyfully accepts': 'yes', 'Maybe': 'maybe', 'Regretfully declines': 'no' }; if (A[B.answer]) { try { localStorage.setItem('rsvpAny_m', A[B.answer]); } catch (e) {} $('mrAttend').value = A[B.answer]; $('mrMsg').textContent = 'Your Mehndi & Khato RSVP is saved. You can change it and send again.'; }
     $('mrAttend').addEventListener('change', function () { var no = this.value === 'no'; ['mrG', 'mrL', 'mrC'].forEach(function (id) { $(id).disabled = no; }); });
     $('mrForm').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -127,6 +127,7 @@
       if (!att) { msg.textContent = 'Please choose whether you will attend.'; $('mrAttend').focus(); return; }
       var g = +$('mrG').value || 0, l = +$('mrL').value || 0, ch = +$('mrC').value || 0;
       if (att !== 'no' && g + l + ch === 0) { msg.textContent = 'Please choose how many gents, ladies and children are coming.'; return; }
+      try { localStorage.setItem('rsvpAny_m', att); } catch (e) {}   /* lets the reminders switch know this guest has answered */
       btn.disabled = true; msg.textContent = 'Sending…';
       var q = 'g=' + code + '&action=rsvp_open&fn=mehndi&answer=' + att + '&gents=' + g + '&ladies=' + l + '&children=' + ch + '&name=' + encodeURIComponent(guestName);
       fetch(SHEET + '?' + q, { mode: 'no-cors' }).then(function () {

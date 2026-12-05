@@ -5,6 +5,7 @@
 (function () {
   var root = document.documentElement, st = document.getElementById('stage');
   if (!st) return;
+  (function () { var h = document.getElementById('rgHint'); if (h) document.body.appendChild(h); })();   /* 'Tap to open' sits at the bottom of the real screen */
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function $(id) { return document.getElementById(id); }
 
