@@ -808,8 +808,8 @@ render();setInterval(tick,1000);
 window.addEventListener('freshguest',function(e){var z=e.detail&&e.detail.zd;if(!z)return;var gl=/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{10,}$/.test(z.group||'')?z.group:'';GROUP_LINK=gl;['date','time','venue','map'].forEach(function(k){W[k]=z[k]||WEDDING[k]||''});if(z.address&&z.venue)W.venue=z.venue+', '+z.address;render()});
 
 /* ===== Background sound: your audio file, soft and low (file is already made quiet) ===== */
-var playing=false,pref='on',AU=null,fadeT=null,VOL=.6;try{pref=localStorage.getItem('fountainSound')||'on'}catch(e){}
-function au(){if(!AU){AU=new Audio('assets/music.mp3?v=3');AU.loop=true;AU.preload='auto';AU.volume=0}return AU}
+var playing=false,pref='on',AU=null,fadeT=null,VOL=.3;try{pref=localStorage.getItem('fountainSound')||'on'}catch(e){}
+function au(){if(!AU){AU=new Audio('assets/song.mp3?v=2');AU.loop=true;AU.preload='auto';AU.volume=0}return AU}
 function fade(to,ms,done){var a=au();clearInterval(fadeT);var from=a.volume,t0=Date.now();fadeT=setInterval(function(){var k=Math.min(1,(Date.now()-t0)/ms);try{a.volume=from+(to-from)*k}catch(e){}if(k>=1){clearInterval(fadeT);if(done)done()}},50)}
 /* very faint fountain water underneath the music (generated live) */
 var fx=null,fg=null,FVOL=.045;
@@ -992,7 +992,7 @@ function draw(){x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,345,690);x.lineCap
  TP.forEach(function(q){var t=G.t[q.t],x0=t[0],y0=t[1],x1=t[2],y1=t[3],len=y1-y0,f=q.f,f0=Math.max(0,f-q.l);
   var X=x0+(x1-x0)*f*f,Y=y0+len*f,X0=x0+(x1-x0)*f0*f0,Y0=y0+len*f0;var gr=x.createLinearGradient(X0,Y0,X,Y);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(255,255,255,'+q.a+')');x.strokeStyle=gr;x.lineWidth=.6;x.beginPath();x.moveTo(X0,Y0);x.lineTo(X,Y);x.stroke()});
  var tt=performance.now()/1000;G.t.forEach(function(q,i){var r=((tt*.6+i*.29)%1);x.strokeStyle='rgba(255,250,230,'+(.4*(1-r))+')';x.lineWidth=.45;x.beginPath();x.ellipse(q[2],q[3]+.5,.6+r*3.5,(.6+r*3.5)*.28,0,0,6.3);x.stroke()})}
-var wvis=true;if(window.IntersectionObserver)new IntersectionObserver(function(e){wvis=e[0].isIntersecting}).observe(c);function loop(ms){var dt=last?Math.min(.05,(ms-last)/1000):0;last=ms;if(wvis&&!document.hidden){if(A)step(dt);draw()}if(!red)requestAnimationFrame(loop)}draw();if(!red)requestAnimationFrame(loop)})();</script><script src="anim/ribbon.js?v=26"></script><script src="anim/type.js?v=31"></script><script src="anim/barne.js?v=30"></script><script src="anim/mehndi.js?v=30"></script><script src="anim/gate.js?v=30"></script><script>/* special note from the Mehndi & Khato and Walima RSVP pages: saved to the guest's row in the sheet, marked with the card */
+var wvis=true;if(window.IntersectionObserver)new IntersectionObserver(function(e){wvis=e[0].isIntersecting}).observe(c);function loop(ms){var dt=last?Math.min(.05,(ms-last)/1000):0;last=ms;if(wvis&&!document.hidden){if(A)step(dt);draw()}if(!red)requestAnimationFrame(loop)}draw();if(!red)requestAnimationFrame(loop)})();</script><script src="anim/ribbon.js?v=26"></script><script src="anim/type.js?v=30"></script><script src="anim/barne.js?v=30"></script><script src="anim/mehndi.js?v=30"></script><script src="anim/gate.js?v=30"></script><script>/* special note from the Mehndi & Khato and Walima RSVP pages: saved to the guest's row in the sheet, marked with the card */
 (function(){var SHEET='https://script.google.com/macros/s/AKfycbwuvZbekDX9aSiS2oF7AhW2mTzWxUNwgvqHwbuwOkm1-fpn_Bffhw7hJOFWpvNjJEWm/exec';
  var G=(function(){try{var g=new URLSearchParams(location.search).get('g')||'';if(/^[a-z0-9]{6,12}$/.test(g))return g;return localStorage.getItem('guestCode')||''}catch(e){return ''}})();
  function id(){var v='';try{v=localStorage.getItem('rsvpId')||''}catch(e){}if(!v){v=Math.random().toString(36).slice(2,12);try{localStorage.setItem('rsvpId',v)}catch(e){}}return v}
