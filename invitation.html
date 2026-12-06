@@ -963,7 +963,7 @@ var wvis=true;if(window.IntersectionObserver)new IntersectionObserver(function(e
   f.addEventListener('submit',function(e){e.preventDefault();var t=inp.value.trim();if(!t){inp.focus();return}
    var nm=((document.getElementById('mrName')||{}).value||(document.getElementById('brName')||{}).value||'').trim();b.disabled=true;
    function done(ok){b.disabled=false;if(ok){inp.value='';inp.placeholder='Thank you! Your note has been sent.';setTimeout(function(){inp.placeholder=ph},4000)}else inp.placeholder='Could not send. Please try again.'}
-   fetch(SHEET+'?'+(G?'g='+G+'&':'')+'action=note_open&name='+encodeURIComponent(nm)+'&text='+encodeURIComponent(('['+f.dataset.card+'] '+t).slice(0,500))+'&id='+encodeURIComponent(id()),{mode:'no-cors'}).then(function(){done(true)},function(){done(false)})})})})();
+   fetch(SHEET+'?'+(G?'g='+G+'&':'')+'action=note_open&fn='+(/walima/i.test(f.dataset.card)?'barne':'mehndi')+'&name='+encodeURIComponent(nm)+'&text='+encodeURIComponent(t.slice(0,500))+'&id='+encodeURIComponent(id()),{mode:'no-cors'}).then(function(){done(true)},function(){done(false)})})})})();
 </script><script>/* introduction: the four butterflies printed on the card come alive. They rest in their places
    gently opening and closing their wings, and one at a time they take off, flutter around the card
    with a trail of gold dust and land back exactly where they were. */

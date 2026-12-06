@@ -15,8 +15,8 @@ var GROUP = 'https://chat.whatsapp.com/NEW-GROUP-LINK';   // replace with your W
 var HEAD = ['Zafaf', 'Walima', 'Mehndi n Khato', 'Name', 'WhatsApp', 'Ladies', 'Gents', 'Children', 'Code', 'Invite link', 'Send invite', 'Answer', 'Answered on', 'Note', 'Coming: Ladies', 'Coming: Gents', 'Coming: Children', 'Coming: Total', 'Send reminder', 'Invite sent?', 'Reminder sent?', 'Wants updates', 'Wants reminder', 'Send update'];
 var C = { zinv: 1, binv: 2, minv: 3, name: 4, phone: 5, ladies: 6, gents: 7, children: 8, code: 9, link: 10, send: 11, answer: 12, at: 13, note: 14, cl: 15, cg: 16, cc: 17, ct: 18, rem: 19, isent: 20, rsent: 21, wup: 22, wrem: 23, upd: 24 };
 // Walima (internally 'barne') and Mehndi n Khato (internally 'mehndi') each have their own tab with their own numbers and answers
-var FN_HEAD = ['Name', 'Code', 'Ladies', 'Gents', 'Children', 'Answer', 'Answered on', 'Coming: Ladies', 'Coming: Gents', 'Coming: Children', 'Coming: Total'];
-var F = { name: 1, code: 2, l: 3, g: 4, c: 5, ans: 6, at: 7, cl: 8, cg: 9, cc: 10, ct: 11 };
+var FN_HEAD = ['Name', 'Code', 'Ladies', 'Gents', 'Children', 'Answer', 'Answered on', 'Coming: Ladies', 'Coming: Gents', 'Coming: Children', 'Coming: Total', 'Note'];
+var F = { name: 1, code: 2, l: 3, g: 4, c: 5, ans: 6, at: 7, cl: 8, cg: 9, cc: 10, ct: 11, note: 12 };
 // Reminder wording (change when the real date / venue is known)
 var WHEN = 'Tuesday, 10 November 2026 at 4:45 PM (Kenya time)';
 var VENUE = '';
@@ -107,6 +107,7 @@ function fnTab(name) {
     sh.getRange(1, 1, 1, FN_HEAD.length).setValues([FN_HEAD]).setFontWeight('bold').setBackground(name === 'Walima' ? '#f3dfe1' : '#dfe8f6');
     sh.setFrozenRows(1); sh.setColumnWidth(1, 200);
   }
+  if (!String(sh.getRange(1, F.note).getValue()).trim()) { sh.getRange(1, F.note).setValue('Note').setFontWeight('bold').setBackground(name === 'Walima' ? '#f3dfe1' : '#dfe8f6'); sh.setColumnWidth(F.note, 260); }   // this function's special notes
   return sh;
 }
 function fnRowOf(tab, code) {
@@ -128,7 +129,7 @@ function syncFns() {
       var tl = tab.getLastRow(), seen = {}, del = [];
       if (tl >= 2) {
         var tv = tab.getRange(2, 1, tl - 1, FN_HEAD.length).getValues();
-        var score = function (r) { return (String(r[F.ans - 1]).trim() ? 2 : 0) + ((+r[F.l - 1] || +r[F.g - 1] || +r[F.c - 1]) ? 1 : 0); };
+        var score = function (r) { return (String(r[F.ans - 1]).trim() ? 2 : 0) + (String(r[F.note - 1] || '').trim() ? 2 : 0) + ((+r[F.l - 1] || +r[F.g - 1] || +r[F.c - 1]) ? 1 : 0); };
         tv.forEach(function (r, i) {
           var cd = String(r[F.code - 1]).trim();
           if (!cd) { if (!String(r[F.name - 1]).trim()) return; del.push(i + 2); return; }
@@ -144,7 +145,7 @@ function syncFns() {
       if (tl >= 2) tab.getRange(2, 1, tl - 1, 2).getValues().forEach(function (r, i) { have[String(r[1]).trim()] = i + 2; });
       Object.keys(keep).forEach(function (cd) {
         if (have[cd]) { if (String(tab.getRange(have[cd], F.name).getValue()) !== keep[cd]) tab.getRange(have[cd], F.name).setValue(keep[cd]); }
-        else { tab.appendRow([keep[cd], cd, 0, 0, 0, '', '', '', '', '', '']); have[cd] = tab.getLastRow(); }
+        else { tab.appendRow([keep[cd], cd, 0, 0, 0, '', '', '', '', '', '', '']); have[cd] = tab.getLastRow(); }
       });
     });
   } finally { lock.releaseLock(); }
@@ -437,7 +438,7 @@ function clean(v, max) {
   var t = String(v || '').replace(/[\r\n]+/g, ' ').trim().slice(0, max || 200);
   return /^[=+\-@]/.test(t) ? "'" + t : t;
 }
-var SCRIPT_VERSION = '2026-12-06f';
+var SCRIPT_VERSION = '2026-12-06g';
 function reply(o) { o.ver = SCRIPT_VERSION; return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function findRow(sh, code) {
   code = String(code || '').trim(); if (!/^[a-z0-9]{6,12}$/.test(code)) return 0;
@@ -520,8 +521,15 @@ function doGet(e) {
     }
     if (p.action === 'note_open') {
       var t = clean(p.text, 500); if (!t) return reply({ ok: false });
-      if (row) { var nc = sh.getRange(row, C.note), old = String(nc.getValue() || '').trim(); nc.setValue(old ? old + '\n' + t : t); }   // notes from every card are kept, one per line
-      else log('Other notes', ['Date', 'Name', 'Note'], [new Date(), clean(p.name, 80), t]);
+      var add = function (cell) { var old = String(cell.getValue() || '').trim(); cell.setValue(old ? old + '\n' + t : t); };   // notes are kept, one per line
+      var fnN = p.fn === 'barne' ? 'Walima' : p.fn === 'mehndi' ? 'Mehndi n Khato' : '';
+      if (row && fnN) {   // Mehndi n Khato and Walima notes go in the Note column of that function's own tab
+        var gr = sh.getRange(row, 1, 1, HEAD.length).getValues()[0], ft = fnTab(fnN), fr = fnRowOf(ft, gr[C.code - 1]);
+        if (!fr && yes(gr[(p.fn === 'barne' ? C.binv : C.minv) - 1])) { syncFns(); fr = fnRowOf(ft, gr[C.code - 1]); }
+        if (fr) add(ft.getRange(fr, F.note)); else log('Other notes', ['Date', 'Name', 'Note'], [new Date(), clean(p.name, 80), '[' + fnN + '] ' + t]);
+      }
+      else if (row) add(sh.getRange(row, C.note));   // Zafaf notes: the Note column of the Guests tab
+      else log('Other notes', ['Date', 'Name', 'Note'], [new Date(), clean(p.name, 80), (fnN ? '[' + fnN + '] ' : '') + t]);
       return reply({ ok: true });
     }
     return reply({ ok: true, message: 'Wedding sheet is connected.' });
