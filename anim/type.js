@@ -18,7 +18,6 @@
     var T = prep(el); if (T.done) return; T.done = true;
     var red = matchMedia('(prefers-reduced-motion: reduce)').matches, n = T.chars.length;
     if (red || !window.gsap) { T.chars.forEach(function (c) { c.style.opacity = '1'; }); return; }
-    if (el.closest && el.closest('#pI') && window.parent !== window) { try { window.parent.postMessage({ ws: 'theme' }, '*'); } catch (e) {} }   /* the main song starts with the writing */
     var step = Math.min(.055, (total || 9) / n);
     T.chars.forEach(function (c, i) { gsap.fromTo(c, { opacity: 0, y: 2 }, { opacity: 1, y: 0, duration: .45, delay: i * step, ease: 'sine.out' }); });
   }
@@ -31,7 +30,18 @@
   /* types the wording when its card comes into view */
   function whenSeen(el, card, delay) {
     prep(el); delay = delay == null ? 300 : delay;
-    function go() { var wait = Math.max(delay, shownAt + 2300 - Date.now()); setTimeout(function () { play(el); }, wait); }
+    function go() {
+      var wait = Math.max(delay, shownAt + 2300 - Date.now());
+      if (el.closest && el.closest('#pI') && window.parent !== window) {   /* the intro waits for the song: its first letter comes with the main theme */
+        var fired = false, fire = function () { if (fired) return; fired = true; removeEventListener('message', onm); play(el); },
+          onm = function (e) { if (e.data && e.data.themeNow) fire(); };
+        addEventListener('message', onm);
+        setTimeout(function () { try { window.parent.postMessage({ ws: 'ready' }, '*'); } catch (e) { fire(); } }, Math.max(delay, shownAt + 400 - Date.now()));
+        setTimeout(fire, wait + 6000);   /* never waits for ever */
+        return;
+      }
+      setTimeout(function () { play(el); }, wait);
+    }
     function seen() { if (shownAt) go(); else waiting.push(go); }
     if (!window.IntersectionObserver) { seen(); return; }
     var io = new IntersectionObserver(function (e) { if (e[0].intersectionRatio > .5) { io.disconnect(); seen(); } }, { threshold: [.5] });
