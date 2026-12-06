@@ -45,6 +45,12 @@ function functionsTab() {
   }
   var names = sh.getRange(1, 1, Math.max(1, sh.getLastRow()), 1).getValues().map(function (r) { return String(r[0]).trim().toLowerCase(); });
   if (names.indexOf('mehndi n khato') < 0) sh.appendRow(['Mehndi n Khato', '', '', '', '', '']);
+  // a "WhatsApp group link" column: paste each function's group invite link (https://chat.whatsapp.com/...) in its row
+  var lc = Math.max(6, sh.getLastColumn()), hd = sh.getRange(1, 1, 1, lc).getDisplayValues()[0];
+  if (!hd.some(function (h) { return /group/i.test(h); })) {
+    var at = hd.length + 1; for (var j = 6; j < hd.length; j++) if (!String(hd[j]).trim()) { at = j + 1; break; }
+    sh.getRange(1, at).setValue('WhatsApp group link').setFontWeight('bold').setBackground('#f4e7cd'); sh.setColumnWidth(at, 300);
+  }
   return sh;
 }
 function fnDetails(name) {
@@ -52,20 +58,23 @@ function fnDetails(name) {
      appears twice (the one with details wins) or the columns were moved (columns are found by their heading) */
   var sh = functionsTab(), last = sh.getLastRow(), lc = Math.max(6, sh.getLastColumn()); if (last < 2) return null;
   var head = sh.getRange(1, 1, 1, lc).getDisplayValues()[0].map(function (h) { return String(h).toLowerCase(); });
-  function col(words, dflt) { for (var j = 0; j < head.length; j++) for (var w = 0; w < words.length; w++) if (head[j].indexOf(words[w]) >= 0) return j; return dflt; }
-  var cD = col(['date'], 1), cT = col(['time'], 2), cM = col(['map', 'link', 'location'], 5), cA = col(['address'], 4), cV = col(['venue', 'place', 'hall'], 3);
+  function col(words, dflt) { for (var j = 0; j < head.length; j++) { if (/group|whatsapp/.test(head[j]) && words[0] !== 'group') continue; for (var w = 0; w < words.length; w++) if (head[j].indexOf(words[w]) >= 0) return j; } return dflt; }
+  var cD = col(['date'], 1), cT = col(['time'], 2), cM = col(['map', 'link', 'location'], 5), cA = col(['address'], 4), cV = col(['venue', 'place', 'hall'], 3), cG = col(['group', 'whatsapp'], -1);
   var rg = sh.getRange(2, 1, last - 1, lc), raw = rg.getValues(), rows = rg.getDisplayValues();
   var key = name.split(' ')[0], best = null, bestScore = -1;
   for (var i = 0; i < rows.length; i++) {
     var nm = String(rows[i][0]).trim().toLowerCase().replace(/\s*&\s*/g, ' n ');
     if (!nm || (nm !== name && nm.indexOf(key) < 0)) continue;
     var d = { date: normDate(raw[i][cD], rows[i][cD]), time: normTime(raw[i][cT], rows[i][cT]), venue: clean(rows[i][cV], 120), address: clean(rows[i][cA], 200),
-      map: /^https?:\/\//.test(String(rows[i][cM]).trim()) ? String(rows[i][cM]).trim().replace(/^http:/, 'https:').slice(0, 500) : '' };
-    var sc = (d.date ? 1 : 0) + (d.time ? 1 : 0) + (d.venue ? 1 : 0) + (d.address ? 1 : 0) + (d.map ? 1 : 0) + (nm === name ? .5 : 0);
+      map: /^https?:\/\//.test(String(rows[i][cM]).trim()) ? String(rows[i][cM]).trim().replace(/^http:/, 'https:').slice(0, 500) : '',
+      group: cG >= 0 ? groupLink(rows[i][cG]) : '' };
+    var sc = (d.date ? 1 : 0) + (d.time ? 1 : 0) + (d.venue ? 1 : 0) + (d.address ? 1 : 0) + (d.map ? 1 : 0) + (d.group ? 1 : 0) + (nm === name ? .5 : 0);
     if (sc > bestScore) { best = d; bestScore = sc; }
   }
   return best;
 }
+// only a real WhatsApp group invite link is ever sent to the website
+function groupLink(v) { var m = /(?:https?:\/\/)?chat\.whatsapp\.com\/(?:invite\/)?([A-Za-z0-9]{10,40})/.exec(String(v || '')); return m ? 'https://chat.whatsapp.com/' + m[1] : ''; }
 /* the date and time can be typed in any usual way (24/12/2026, 24 Dec 2026, 2026-12-24, 7:00 PM, 19:00, 7pm) */
 var MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
 function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -428,7 +437,7 @@ function clean(v, max) {
   var t = String(v || '').replace(/[\r\n]+/g, ' ').trim().slice(0, max || 200);
   return /^[=+\-@]/.test(t) ? "'" + t : t;
 }
-var SCRIPT_VERSION = '2026-12-06d';
+var SCRIPT_VERSION = '2026-12-06e';
 function reply(o) { o.ver = SCRIPT_VERSION; return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function findRow(sh, code) {
   code = String(code || '').trim(); if (!/^[a-z0-9]{6,12}$/.test(code)) return 0;
@@ -448,13 +457,17 @@ function doGet(e) {
   if (p.action === 'check') {   // shows what the Functions tab holds (no guest details), so the setup can be checked
     var fs = functionsTab(), fl = fs.getLastRow(), lc = Math.max(6, fs.getLastColumn());
     var vals = fl >= 1 ? fs.getRange(1, 1, fl, lc).getDisplayValues() : [];
-    return reply({ ok: true, sheetTabs: SpreadsheetApp.getActive().getSheets().map(function (x) { return x.getName(); }), functions: vals, zafaf: fnDetails('zafaf'), walima: fnDetails('walima'), mehndi: fnDetails('mehndi n khato') });
+    var hide = function (d) { if (d) d.group = d.group ? 'set' : ''; return d; };   // group links are never shown here, only whether they are set
+    vals = vals.map(function (r) { return r.map(function (v) { return /chat\.whatsapp\.com/i.test(v) ? (groupLink(v) ? 'group link set' : 'not a valid group link') : v; }); });
+    return reply({ ok: true, sheetTabs: SpreadsheetApp.getActive().getSheets().map(function (x) { return x.getName(); }), functions: vals, zafaf: hide(fnDetails('zafaf')), walima: hide(fnDetails('walima')), mehndi: hide(fnDetails('mehndi n khato')) });
   }
   if (p.action === 'guest') {
     var zd = fnDetails('zafaf') || {};   // the Zafaf date, time, venue and map from the Functions tab
+    var zg = zd.group || ''; delete zd.group;   // the group link goes only to invited guests
     if (!row) return reply({ ok: false, zd: zd });
     var r = sh.getRange(row, 1, 1, HEAD.length).getValues()[0];
     var out = { ok: true, name: String(r[C.name - 1]), zafaf: zafafInvited(r), zd: zd };
+    if (out.zafaf) zd.group = zg;
     if (out.zafaf) { out.ladies = +r[C.ladies - 1] || 0; out.gents = +r[C.gents - 1] || 0; out.children = +r[C.children - 1] || 0; out.answer = String(r[C.answer - 1] || ''); }
     [['barne', 'Walima', C.binv], ['mehndi', 'Mehndi n Khato', C.minv]].forEach(function (f) {   // only for guests ticked for that function
       if (!yes(r[f[2] - 1])) return;
@@ -462,7 +475,7 @@ function doGet(e) {
       var t = at ? tab.getRange(at, 1, 1, FN_HEAD.length).getValues()[0] : [];
       var d = fnDetails(f[1].toLowerCase()) || {};
       out[f[0]] = { ladies: +t[F.l - 1] || 0, gents: +t[F.g - 1] || 0, children: +t[F.c - 1] || 0, answer: String(t[F.ans - 1] || ''),
-        date: d.date || '', time: d.time || '', venue: d.venue || '', address: d.address || '', map: d.map || '' };
+        date: d.date || '', time: d.time || '', venue: d.venue || '', address: d.address || '', map: d.map || '', group: d.group || '' };
     });
     return reply(out);
   }

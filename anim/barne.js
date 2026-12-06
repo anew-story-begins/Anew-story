@@ -98,6 +98,7 @@
     var m = $('bMap');
     if (B.map || B.venue || B.address) { m.href = B.map || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((B.venue + ' ' + B.address).trim())); m.style.display = ''; }
     else m.style.display = 'none';
+    var gw = $('bWa'); if (gw) { var gl = /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{10,}$/.test(B.group || '') ? B.group : ''; if (gl) { gw.href = gl; gw.style.display = ''; } else gw.style.display = 'none'; }   /* this function's WhatsApp group, from the sheet */
     var V = $('btVenue'), D2 = $('btDate'), T2 = $('btTime');
     if (V && B.venue) V.textContent = B.venue; if (D2 && d) D2.textContent = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); if (T2 && B.time) T2.textContent = fmtTime(B.time);
     tick(); setInterval(tick, 1000);
