@@ -428,7 +428,8 @@ function clean(v, max) {
   var t = String(v || '').replace(/[\r\n]+/g, ' ').trim().slice(0, max || 200);
   return /^[=+\-@]/.test(t) ? "'" + t : t;
 }
-function reply(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+var SCRIPT_VERSION = '2026-12-06d';
+function reply(o) { o.ver = SCRIPT_VERSION; return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function findRow(sh, code) {
   code = String(code || '').trim(); if (!/^[a-z0-9]{6,12}$/.test(code)) return 0;
   var last = sh.getLastRow(); if (last < 2) return 0;
@@ -444,6 +445,11 @@ function log(name, headers, row) {
 
 function doGet(e) {
   var p = (e && e.parameter) || {}, sh = guests(), row = findRow(sh, p.g || p.code);
+  if (p.action === 'check') {   // shows what the Functions tab holds (no guest details), so the setup can be checked
+    var fs = functionsTab(), fl = fs.getLastRow(), lc = Math.max(6, fs.getLastColumn());
+    var vals = fl >= 1 ? fs.getRange(1, 1, fl, lc).getDisplayValues() : [];
+    return reply({ ok: true, sheetTabs: SpreadsheetApp.getActive().getSheets().map(function (x) { return x.getName(); }), functions: vals, zafaf: fnDetails('zafaf'), walima: fnDetails('walima'), mehndi: fnDetails('mehndi n khato') });
+  }
   if (p.action === 'guest') {
     var zd = fnDetails('zafaf') || {};   // the Zafaf date, time, venue and map from the Functions tab
     if (!row) return reply({ ok: false, zd: zd });
