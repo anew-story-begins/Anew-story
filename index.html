@@ -107,23 +107,19 @@ var WS=(function(){var on=false,A=null,fT=null,fx=null,fg=null,VOL=.3,FVOL=.045,
  function graph(){if(!fx&&!fbuild())return false;if(!mg){try{var src=fx.createMediaElementSource(au());mg=fx.createGain();mg.gain.value=0;src.connect(mg);mg.connect(fx.destination);au().volume=1}catch(e){mg=null}}return !!mg}
  /* called inside the tap: unlocks sound on every phone (iPhone included); music stays silent until start() */
  function prime(){graph();if(fx)fx.resume();var a=au(),pr=a.play();if(pr&&pr.catch)pr.catch(function(){});if(!mg){a.volume=0}}
- var fresh=true;function start(){on=true;var a=au();if(fresh){fresh=false;try{a.currentTime=0}catch(e){}if(!themed)watch()}else if(held){held=false;themed=true;clearTimeout(holdT)}if(a.paused){var pr=a.play();if(pr&&pr.catch)pr.catch(function(){})}
+ var fresh=true;function start(){on=true;var a=au();if(fresh){fresh=false;cue()}else if(held){held=false;themed=true;clearTimeout(holdT)}if(a.paused&&!held){var pr=a.play();if(pr&&pr.catch)pr.catch(function(){})}
   if(fx){fx.resume();if(mg){mg.gain.cancelScheduledValues(fx.currentTime);mg.gain.setValueAtTime(mg.gain.value,fx.currentTime);mg.gain.linearRampToValueAtTime(VOL,fx.currentTime+2)}else fade(VOL,1800);
    fg.gain.cancelScheduledValues(fx.currentTime);fg.gain.setTargetAtTime(FVOL,fx.currentTime,1.5)}else fade(VOL,1800)}
  function stop(){on=false;if(fx){var n=fx.currentTime;if(mg){mg.gain.cancelScheduledValues(n);mg.gain.setTargetAtTime(0,n,.1)}fg.gain.cancelScheduledValues(n);fg.gain.setTargetAtTime(0,n,.15)}
   if(A){if(mg)setTimeout(function(){if(!on)A.pause()},400);else fade(0,300,function(){if(!on)A.pause()})}}
  function setPref(v){pref=v;try{localStorage.setItem('fountainSound',v)}catch(e){}}
- /* the main song comes in exactly with the first typed letter of the intro card:
-    the opening chime plays, then the song waits in its short silent gap (4.2s to 4.7s) until the typing starts,
-    and the theme (it begins at 4.77s) lands as the gold "A" of "A New Story Begins" appears. */
- var themed=false,held=false,hold=null,holdT=null;
- function canSeek(x,y){try{var sk=A.seekable;for(var i=0;i<sk.length;i++)if(sk.start(i)<=x&&sk.end(i)>=y)return true}catch(e){}return false}
- /* no jumping while it waits (that stuttered on phones): the song pauses once, in the silent gap, already set at the theme, and simply resumes on the "A" */
- function watch(){clearInterval(hold);hold=setInterval(function(){if(themed||!A){clearInterval(hold);return}if(!on||A.paused)return;
-   if(A.currentTime>=4.3){clearInterval(hold);if(!canSeek(4.6,4.8)){themed=true;return}held=true;A.pause();try{A.currentTime=4.64}catch(e){}holdT=setTimeout(theme,9000)}},20)}
- function theme(){if(themed)return;themed=true;clearInterval(hold);clearTimeout(holdT);if(!A)return;
-  if(held){held=false;if(on){var pr=A.play();if(pr&&pr.catch)pr.catch(function(){})}return}
-  if(on&&!A.paused&&A.currentTime>=3.4&&A.currentTime<4.6&&canSeek(4.6,4.8))try{A.currentTime=4.64}catch(e){}}   /* the "A" came while the chime was fading out */
+ /* the music starts with the gold "A" of "A New Story Begins": silent during the bow, then the song begins
+    straight at its main theme (4.77s into the file) the moment the "A" is typed. */
+ var themed=false,held=false,holdT=null;
+ function cue(){var a=au();held=true;try{a.pause()}catch(e){}function at(){try{a.currentTime=4.64}catch(e){}}if(a.readyState>=1)at();else a.addEventListener('loadedmetadata',at,{once:true});
+  if(themed){theme2();return}holdT=setTimeout(theme,12000)}   /* if the typing never comes, the music still starts */
+ function theme2(){held=false;clearTimeout(holdT);if(on&&A){var pr=A.play();if(pr&&pr.catch)pr.catch(function(){})}}
+ function theme(){if(themed)return;themed=true;if(held)theme2()}
  document.addEventListener('visibilitychange',function(){if(!A)return;if(document.hidden){A.pause();if(fx)fx.suspend()}else if(on&&!held){A.play().catch(function(){});if(fx)fx.resume()}});
  return{prime:prime,start:start,stop:stop,theme:theme,isOn:function(){return on},pref:function(){return pref},setPref:setPref}})();
 window.weddingSound=WS;
