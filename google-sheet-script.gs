@@ -438,7 +438,7 @@ function clean(v, max) {
   var t = String(v || '').replace(/[\r\n]+/g, ' ').trim().slice(0, max || 200);
   return /^[=+\-@]/.test(t) ? "'" + t : t;
 }
-var SCRIPT_VERSION = '2026-12-06g';
+var SCRIPT_VERSION = '2026-12-06h';
 function reply(o) { o.ver = SCRIPT_VERSION; return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function findRow(sh, code) {
   code = String(code || '').trim(); if (!/^[a-z0-9]{6,12}$/.test(code)) return 0;
@@ -464,7 +464,7 @@ function doGet(e) {
   }
   if (p.action === 'guest') {
     var zd = fnDetails('zafaf') || {};   // the Zafaf date, time, venue and map from the Functions tab
-    var zg = zd.group || ''; delete zd.group;   // the group link goes only to guests who accepted
+    var zg = zd.group || ''; delete zd.group; zd.hasGroup = !!zg;   // the group link goes only to guests who accepted; the site only learns that a group exists
     if (!row) return reply({ ok: false, zd: zd });
     var r = sh.getRange(row, 1, 1, HEAD.length).getValues()[0];
     var out = { ok: true, name: String(r[C.name - 1]), zafaf: zafafInvited(r), zd: zd };
@@ -476,7 +476,7 @@ function doGet(e) {
       var t = at ? tab.getRange(at, 1, 1, FN_HEAD.length).getValues()[0] : [];
       var d = fnDetails(f[1].toLowerCase()) || {};
       out[f[0]] = { ladies: +t[F.l - 1] || 0, gents: +t[F.g - 1] || 0, children: +t[F.c - 1] || 0, answer: String(t[F.ans - 1] || ''),
-        date: d.date || '', time: d.time || '', venue: d.venue || '', address: d.address || '', map: d.map || '', group: /accept/i.test(String(t[F.ans - 1] || '')) ? (d.group || '') : '' };   // group link only after accepting
+        date: d.date || '', time: d.time || '', venue: d.venue || '', address: d.address || '', map: d.map || '', hasGroup: !!d.group, group: /accept/i.test(String(t[F.ans - 1] || '')) ? (d.group || '') : '' };   // group link only after accepting
     });
     return reply(out);
   }
@@ -494,7 +494,8 @@ function doGet(e) {
       if (p.answer === 'no') { fl = fg = fc = 0; }
       tb.getRange(tr, F.ans, 1, 2).setValues([[af, new Date()]]);
       tb.getRange(tr, F.cl, 1, 4).setValues([[fl, fg, fc, fl + fg + fc]]);
-      return reply({ ok: true });
+      var fd = fnDetails(p.fn === 'barne' ? 'walima' : 'mehndi n khato') || {};
+      return reply({ ok: true, group: p.answer === 'yes' ? (fd.group || '') : '' });   // the group link comes back at once, only after accepting
     }
     if (p.action === 'rsvp_open') {
       var a = ANSWERS[p.answer], nm = clean(p.name, 80);
@@ -508,6 +509,8 @@ function doGet(e) {
         sh.getRange(row, C.answer, 1, 2).setValues([[a, new Date()]]);
         sh.getRange(row, C.cl, 1, 4).setValues([[cl, cg, cc, cl + cg + cc]]);
         reminderCell(sh, row);   // reminder link appears / disappears live
+        var zr = sh.getRange(row, 1, 1, HEAD.length).getValues()[0];
+        return reply({ ok: true, group: p.answer === 'yes' && zafafInvited(zr) ? ((fnDetails('zafaf') || {}).group || '') : '' });   // the group link comes back at once, only after accepting
       }
       else log('Other RSVPs', ['Date', 'Name', 'Answer', 'Ladies', 'Gents', 'Children', 'Total'], [new Date(), nm, a, cl, cg, cc, cl + cg + cc]);
       return reply({ ok: true });

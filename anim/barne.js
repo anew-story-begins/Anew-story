@@ -130,9 +130,8 @@
       try { localStorage.setItem('rsvpAny_b', att); } catch (e) {}   /* lets the reminders switch know this guest has answered */
       btn.disabled = true; msg.textContent = 'Sending…';
       var q = 'g=' + code + '&action=rsvp_open&fn=barne&answer=' + att + '&gents=' + g + '&ladies=' + l + '&children=' + ch + '&name=' + encodeURIComponent(guestName);
-      fetch(SHEET + '?' + q, { mode: 'no-cors' }).then(function () {
+      (window.GJ ? GJ.send('b', SHEET + '?' + q, att) : fetch(SHEET + '?' + q, { mode: 'no-cors' })).then(function () {   /* GJ.send also unlocks the WhatsApp group button after accepting */
         btn.disabled = false;
-        setTimeout(function () { if (window.GJ) GJ.after('b', att); }, 0);   /* the group link, only after accepting */
         msg.textContent = { yes: 'Thank you! We can’t wait to celebrate the Walima with you.', maybe: 'Thank you. We hope you can make it to the Walima!', no: 'Thank you for letting us know. You will be missed!' }[att];
       }, function () { btn.disabled = false; msg.textContent = 'Could not send. Please check your internet and try again.'; });
     });

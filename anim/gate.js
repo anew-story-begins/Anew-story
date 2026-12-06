@@ -40,8 +40,11 @@
     });
     document.querySelectorAll('#menu .it[data-go]').forEach(function (b) { var s = sec(b.dataset.go); if (s) b.style.display = s.style.display === 'none' ? 'none' : ''; });
     indicators();
-    var list = visible(), br = $('astra'), lp = list.length && list[list.length - 1].querySelector('.ph');   /* Astra Creation logo at the end of the guest's last page */
-    if (br && lp && br.parentNode !== lp) lp.appendChild(br);
+    /* Astra Creation logo: only on the guest's very last page, and only once that page is open (never on an earlier card) */
+    var br = $('astra'), last = null;
+    ORDER.forEach(function (k) { if (known && inv[k]) last = PAGES[k][PAGES[k].length - 1]; });
+    var ls = last && sec(last), lp = ls && ls.style.display !== 'none' && ls.querySelector('.ph');
+    if (br) { if (lp) { if (br.parentNode !== lp) lp.appendChild(br); } else if (br.parentNode !== document.body) document.body.appendChild(br); }
     window.dispatchEvent(new Event('resize'));
     if (window.ScrollTrigger) try { ScrollTrigger.refresh(); } catch (e) {}
   }
