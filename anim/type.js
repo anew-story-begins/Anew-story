@@ -32,14 +32,6 @@
     prep(el); delay = delay == null ? 300 : delay;
     function go() {
       var wait = Math.max(delay, shownAt + 2300 - Date.now());
-      if (el.closest && el.closest('#pI') && window.parent !== window) {   /* the intro waits for the song: its first letter comes with the main theme */
-        var fired = false, fire = function () { if (fired) return; fired = true; removeEventListener('message', onm); play(el); },
-          onm = function (e) { if (e.data && e.data.themeNow) fire(); };
-        addEventListener('message', onm);
-        setTimeout(function () { try { window.parent.postMessage({ ws: 'ready' }, '*'); } catch (e) { fire(); } }, Math.max(0, shownAt + 100 - Date.now()));
-        setTimeout(fire, wait + 6000);   /* never waits for ever */
-        return;
-      }
       setTimeout(function () { play(el); }, wait);
     }
     function seen() { if (shownAt) go(); else waiting.push(go); }

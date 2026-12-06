@@ -95,8 +95,8 @@ function unlockSound(){
 }
 
 /* ===== Background music + faint fountain: starts on the key tap, keeps playing inside the invitation ===== */
-var WS=(function(){var on=false,A=null,fT=null,fx=null,fg=null,VOL=.3,FVOL=.045,pref='on';try{pref=localStorage.getItem('fountainSound')||'on'}catch(e){}
- function au(){if(!A){A=new Audio('assets/song.mp3?v=2');A.loop=true;A.preload='auto';A.volume=0}return A}
+var WS=(function(){var on=false,A=null,fT=null,fx=null,fg=null,VOL=.6,FVOL=.045,pref='on';try{pref=localStorage.getItem('fountainSound')||'on'}catch(e){}
+ function au(){if(!A){A=new Audio('assets/music.mp3?v=3');A.loop=true;A.preload='auto';A.volume=0}return A}
  function fade(to,ms,done){var a=au();clearInterval(fT);var from=a.volume,t0=Date.now();fT=setInterval(function(){var k=Math.min(1,(Date.now()-t0)/ms);try{a.volume=from+(to-from)*k}catch(e){}if(k>=1){clearInterval(fT);if(done)done()}},50)}
  function fbuild(){var C=window.AudioContext||window.webkitAudioContext;if(!C)return false;fx=new C();fg=fx.createGain();fg.gain.value=0;fg.connect(fx.destination);
   var len=fx.sampleRate*4,buf=fx.createBuffer(1,len,fx.sampleRate),d=buf.getChannelData(0),last=0;for(var i=0;i<len;i++){var w=Math.random()*2-1;last=(last+.04*w)/1.04;d[i]=w*.5+last*3}
@@ -107,27 +107,15 @@ var WS=(function(){var on=false,A=null,fT=null,fx=null,fg=null,VOL=.3,FVOL=.045,
  function graph(){if(!fx&&!fbuild())return false;if(!mg){try{var src=fx.createMediaElementSource(au());mg=fx.createGain();mg.gain.value=0;src.connect(mg);mg.connect(fx.destination);au().volume=1}catch(e){mg=null}}return !!mg}
  /* called inside the tap: unlocks sound on every phone (iPhone included); music stays silent until start() */
  function prime(){graph();if(fx)fx.resume();var a=au(),pr=a.play();if(pr&&pr.catch)pr.catch(function(){});if(!mg){a.volume=0}}
- var fresh=true,lead=null;function start(){on=true;var a=au();if(fresh){fresh=false;try{if(LEAD)a.pause();a.currentTime=0}catch(e){}watch();
-   lead=setTimeout(function(){lead=null;if(on&&a.paused){var p2=a.play();if(p2&&p2.catch)p2.catch(function(){})}},LEAD)}   /* the soft opening starts a moment after the tap, so it ends right when the bow has opened */
-  else if(a.paused&&!lead){var pr=a.play();if(pr&&pr.catch)pr.catch(function(){})}
+ function start(){on=true;var a=au();if(a.paused){var pr=a.play();if(pr&&pr.catch)pr.catch(function(){})}
   if(fx){fx.resume();if(mg){mg.gain.cancelScheduledValues(fx.currentTime);mg.gain.setValueAtTime(mg.gain.value,fx.currentTime);mg.gain.linearRampToValueAtTime(VOL,fx.currentTime+2)}else fade(VOL,1800);
    fg.gain.cancelScheduledValues(fx.currentTime);fg.gain.setTargetAtTime(FVOL,fx.currentTime,1.5)}else fade(VOL,1800)}
  function stop(){on=false;if(fx){var n=fx.currentTime;if(mg){mg.gain.cancelScheduledValues(n);mg.gain.setTargetAtTime(0,n,.1)}fg.gain.cancelScheduledValues(n);fg.gain.setTargetAtTime(0,n,.15)}
   if(A){if(mg)setTimeout(function(){if(!on)A.pause()},400);else fade(0,300,function(){if(!on)A.pause()})}}
  function setPref(v){pref=v;try{localStorage.setItem('fountainSound',v)}catch(e){}}
- /* the song is the clock: the opening part plays during the bow, and the gold "A" of "A New Story Begins" is typed
-    right as the opening chime fades out (3s), when the song jumps straight to its main theme (4.77s), skipping the silent gap. The card says when it is ready (ws:'ready'); if the card is
-    still loading then, the music simply carries on (it never pauses) and the writing starts the moment the card is ready. */
- var cardReady=false,sent=false,held=false,skipped=false,wt=null,LEAD=0,CUT=3.0;   /* CUT: where the opening chime has faded out (it is almost silent after 3s) */   /* the music never pauses */
- function tell(){document.querySelectorAll('iframe').forEach(function(f){try{f.contentWindow.postMessage({themeNow:1},'*')}catch(e){}})}
- function go(){if(sent)return;sent=true;clearInterval(wt);
-  if(A&&on&&!A.paused){try{var t=A.currentTime;if(!skipped&&t>=CUT-.05&&t<4.64){skipped=true;A.currentTime=4.64}}catch(e){}}   /* only inside the silent gap: skips it, so the theme comes straight in */
-  tell()}
- function watch(){clearInterval(wt);wt=setInterval(function(){if(sent){clearInterval(wt);return}if(!on||!A||A.paused)return;var t=A.currentTime;
-   if(t>=CUT&&t<4.64&&!skipped){skipped=true;try{A.currentTime=4.64}catch(e){}}   /* always skips the song's silent gap */
-   if(cardReady&&t>=CUT)go()},15)}
- function ready(){cardReady=true;if(sent){tell();return}if(!on||!A||A.paused)go();else{var t=A.currentTime;if(t>=CUT)go()}}   /* the card came late: the writing starts now, the music just carries on */
- function theme(){}
+ /* the music (same as the original card) simply plays from the tap; nothing waits, skips or pauses */
+ function theme(){}function ready(){}
+ var held=false;
  document.addEventListener('visibilitychange',function(){if(!A)return;if(document.hidden){A.pause();if(fx)fx.suspend()}else if(on){A.play().catch(function(){});if(fx)fx.resume()}});
  return{prime:prime,start:start,stop:stop,theme:theme,ready:ready,isOn:function(){return on},pref:function(){return pref},setPref:setPref}})();
 window.weddingSound=WS;
