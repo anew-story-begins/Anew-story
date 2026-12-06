@@ -95,8 +95,8 @@ function unlockSound(){
 }
 
 /* ===== Background music + faint fountain: starts on the key tap, keeps playing inside the invitation ===== */
-var WS=(function(){var on=false,A=null,fT=null,fx=null,fg=null,VOL=.6,FVOL=.045,pref='on';try{pref=localStorage.getItem('fountainSound')||'on'}catch(e){}
- function au(){if(!A){A=new Audio('assets/music.mp3');A.loop=true;A.preload='none';A.volume=0}return A}
+var WS=(function(){var on=false,A=null,fT=null,fx=null,fg=null,VOL=.3,FVOL=.045,pref='on';try{pref=localStorage.getItem('fountainSound')||'on'}catch(e){}
+ function au(){if(!A){A=new Audio('assets/song.mp3?v=1');A.loop=true;A.preload='none';A.volume=0}return A}
  function fade(to,ms,done){var a=au();clearInterval(fT);var from=a.volume,t0=Date.now();fT=setInterval(function(){var k=Math.min(1,(Date.now()-t0)/ms);try{a.volume=from+(to-from)*k}catch(e){}if(k>=1){clearInterval(fT);if(done)done()}},50)}
  function fbuild(){var C=window.AudioContext||window.webkitAudioContext;if(!C)return false;fx=new C();fg=fx.createGain();fg.gain.value=0;fg.connect(fx.destination);
   var len=fx.sampleRate*4,buf=fx.createBuffer(1,len,fx.sampleRate),d=buf.getChannelData(0),last=0;for(var i=0;i<len;i++){var w=Math.random()*2-1;last=(last+.04*w)/1.04;d[i]=w*.5+last*3}
@@ -107,7 +107,7 @@ var WS=(function(){var on=false,A=null,fT=null,fx=null,fg=null,VOL=.6,FVOL=.045,
  function graph(){if(!fx&&!fbuild())return false;if(!mg){try{var src=fx.createMediaElementSource(au());mg=fx.createGain();mg.gain.value=0;src.connect(mg);mg.connect(fx.destination);au().volume=1}catch(e){mg=null}}return !!mg}
  /* called inside the tap: unlocks sound on every phone (iPhone included); music stays silent until start() */
  function prime(){graph();if(fx)fx.resume();var a=au(),pr=a.play();if(pr&&pr.catch)pr.catch(function(){});if(!mg){a.volume=0}}
- function start(){on=true;var a=au();if(a.paused){var pr=a.play();if(pr&&pr.catch)pr.catch(function(){})}
+ var fresh=true;function start(){on=true;var a=au();if(fresh){fresh=false;try{a.currentTime=0}catch(e){}}if(a.paused){var pr=a.play();if(pr&&pr.catch)pr.catch(function(){})}
   if(fx){fx.resume();if(mg){mg.gain.cancelScheduledValues(fx.currentTime);mg.gain.setValueAtTime(mg.gain.value,fx.currentTime);mg.gain.linearRampToValueAtTime(VOL,fx.currentTime+2)}else fade(VOL,1800);
    fg.gain.cancelScheduledValues(fx.currentTime);fg.gain.setTargetAtTime(FVOL,fx.currentTime,1.5)}else fade(VOL,1800)}
  function stop(){on=false;if(fx){var n=fx.currentTime;if(mg){mg.gain.cancelScheduledValues(n);mg.gain.setTargetAtTime(0,n,.1)}fg.gain.cancelScheduledValues(n);fg.gain.setTargetAtTime(0,n,.15)}
@@ -123,12 +123,12 @@ addEventListener('message',function(e){var d=e.data;if(!d||typeof d!=='object'||
 var preF=null;function openInvite(src,hidden){var f=document.createElement('iframe');f.src=src;if(hidden)f.style.visibility='hidden';f.title='Wedding invitation';f.setAttribute('allow','autoplay');
  f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483000;background:radial-gradient(circle at 50% 45%,#fffef8 0%,#fbf2dc 35%,#f3e3bf 75%,#ead3a2 100%)'+(hidden?';visibility:hidden':'');
  document.body.appendChild(f);f.addEventListener('load',function(){try{document.title=f.contentDocument.title||document.title}catch(e){}});return f}
-document.getElementById('tap').addEventListener('click',()=>{if(!document.documentElement.classList.contains('kready')||open)return;open=true;render();if(window.RibbonGate)RibbonGate.play();if(open){if(!KEYONLY&&!WS.isOn()){WS.setPref('on');WS.prime();setTimeout(function(){if(!WS.isOn())WS.start()},300)}}document.body.classList.toggle('go',open);clearTimeout(goNext);if(!open&&preF){preF.remove();preF=null}
+document.getElementById('tap').addEventListener('click',()=>{if(!document.documentElement.classList.contains('kready')||open)return;open=true;render();if(window.RibbonGate)RibbonGate.play();if(open){if(!KEYONLY&&!WS.isOn()){WS.setPref('on');WS.prime();setTimeout(function(){if(!WS.isOn())WS.start()},200)}}document.body.classList.toggle('go',open);clearTimeout(goNext);if(!open&&preF){preF.remove();preF=null}
  if(open){const[x,y]=holePos(),vf=document.documentElement;vf.style.setProperty('--gx',x+'px');vf.style.setProperty('--gy',y+'px');
   /* the invitation starts loading straight away, hidden behind the unlock, so it is ready when the gold glow comes */
   if(!KEYONLY&&!preF)preF=openInvite('invitation.html'+(location.search?location.search+'&':'?')+'v='+Date.now()+'#g='+x+','+y+'&pre',true);
-  goNext=setTimeout(()=>{if(KEYONLY){try{parent.postMessage({keydone:1},'*')}catch(e){}return}if(preF){preF.style.opacity='0';preF.style.transition='opacity .65s ease-in-out';preF.style.visibility='visible';void preF.offsetWidth;preF.style.opacity='1';try{preF.contentWindow.postMessage({inviteShown:1},'*')}catch(e){}}},3450)}});render();
-</script><script src="vendor/gsap.min.js?v=20"></script><script src="anim/opening.js?v=14"></script><script src="anim/ribbon.js?v=22"></script><script>
+  var stg=document.getElementById('stage');if(!KEYONLY&&preF){stg.style.zIndex='2147483001';stg.style.position='absolute'}goNext=setTimeout(()=>{if(KEYONLY){try{parent.postMessage({keydone:1},'*')}catch(e){}return}if(preF){var f=preF,tell=function(){try{f.contentWindow.postMessage({inviteShown:1},'*')}catch(e){}};f.style.transition='none';f.style.opacity='1';f.style.visibility='visible';tell();f.addEventListener('load',tell);setTimeout(function(){stg.style.pointerEvents='none';stg.style.visibility='hidden'},(window.RIBBON_DONE_AT||3450)-2700+800)}},window.RIBBON_DONE_AT?2700:3450)}});render();
+</script><script src="vendor/gsap.min.js?v=20"></script><script src="anim/opening.js?v=15"></script><script src="anim/ribbon.js?v=22"></script><script>
 /* Barne-only guests (not invited to Zafaf): instead of the key door, the Barne card waits wrapped in a gold ribbon.
    Everyone else sees the key door exactly as before. */
 (function(){

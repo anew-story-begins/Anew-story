@@ -43,16 +43,19 @@
     gsap.timeline()
       .add(sparkles, 0)
       .fromTo('#rgBow', { filter: 'brightness(1)' }, { filter: 'brightness(1.2)', duration: .25, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 0)
-      .to('#rgHL', { x: -W * .025, rotation: -2, duration: .3, ease: 'sine.out', transformOrigin: '50% 40%' }, .35)
-      .to('#rgHR', { x: W * .025, rotation: 2, duration: .3, ease: 'sine.out', transformOrigin: '50% 40%' }, .38)
-      .to('#rgHL', { y: H * .55, x: -W * .09, rotation: -13, duration: 1.1, ease: 'power2.in' }, .62)
-      .to('#rgHR', { y: H * .55, x: W * .09, rotation: 13, duration: 1.1, ease: 'power2.in' }, .68)
-      .to('#rgHL,#rgHR', { opacity: 0, duration: .55, ease: 'sine.in' }, 1.15)
-      .to('#rgL', { x: -half, duration: 1.5, ease: 'power2.inOut' }, 1.45)
-      .to('#rgR', { x: half, duration: 1.5, ease: 'power2.inOut' }, 1.45)
-      .to('#rgSL,#rgSR', { opacity: 1, duration: 1.2, ease: 'sine.inOut' }, 1.45)
-      .to('#stage', { opacity: 0, duration: .7, ease: 'sine.inOut' }, 3.4);
+      .to('#rgHL', { x: -W * .025, rotation: -2, duration: .3, ease: 'sine.out', transformOrigin: '50% 40%' }, .1)
+      .to('#rgHR', { x: W * .025, rotation: 2, duration: .3, ease: 'sine.out', transformOrigin: '50% 40%' }, .12)
+      /* the bow drops for 3 seconds, landing on the change in the music */
+      .to('#rgHL', { y: H * .62, x: -W * .1, rotation: -14, duration: 3, ease: 'power1.in' }, .4)
+      .to('#rgHR', { y: H * .62, x: W * .1, rotation: 14, duration: 3, ease: 'power1.in' }, .4)
+      .to('#rgHL,#rgHR', { opacity: 0, duration: .8, ease: 'sine.in' }, 2.6)
+      /* behind the panels is the real invitation card itself: clear the stage backdrop so they open straight onto it */
+      .add(function () { ['rgBack', 'rgLight', 'rgGlow', 'rgRays'].forEach(function (id) { var e = $(id); if (e) e.style.display = 'none'; }); st.style.background = 'transparent'; }, 2.95)
+      .to('#rgL', { x: -half, duration: 1.5, ease: 'power2.inOut' }, 3.0)
+      .to('#rgR', { x: half, duration: 1.5, ease: 'power2.inOut' }, 3.0)
+      .to('#rgSL,#rgSR', { opacity: 1, duration: 1.2, ease: 'sine.inOut' }, 3.0)
+      .to('#stage', { opacity: 0, duration: .7, ease: 'sine.inOut' }, 4.95);
   }
-  window.RIBBON_DONE_AT = 3450;
+  window.RIBBON_DONE_AT = 5000;
   window.RibbonGate = { play: play };
 })();

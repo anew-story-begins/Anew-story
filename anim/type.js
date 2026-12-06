@@ -21,11 +21,19 @@
     var step = Math.min(.055, (total || 9) / n);
     T.chars.forEach(function (c, i) { gsap.fromTo(c, { opacity: 0, y: 2 }, { opacity: 1, y: 0, duration: .45, delay: i * step, ease: 'sine.out' }); });
   }
-  /* types the wording when its card comes into view (or right away if asked) */
-  function whenSeen(el, card) {
-    prep(el);
-    if (!window.IntersectionObserver) { play(el); return; }
-    var io = new IntersectionObserver(function (e) { if (e[0].intersectionRatio > .5) { io.disconnect(); setTimeout(function () { play(el); }, 300); } }, { threshold: [.5] });
+  /* inside the opening, the card counts as shown only when the bow has opened (the page sends inviteShown);
+     wording on the first card starts about 2 seconds after that */
+  var shownAt = window.__PRE ? 0 : Date.now(), waiting = [];
+  function markShown() { if (shownAt) return; shownAt = Date.now(); waiting.splice(0).forEach(function (f) { f(); }); }
+  addEventListener('message', function (e) { if (e.data && e.data.inviteShown) markShown(); });
+  if (!shownAt) setTimeout(markShown, 12000);
+  /* types the wording when its card comes into view */
+  function whenSeen(el, card, delay) {
+    prep(el); delay = delay == null ? 300 : delay;
+    function go() { var wait = Math.max(delay, shownAt + 2300 - Date.now()); setTimeout(function () { play(el); }, wait); }
+    function seen() { if (shownAt) go(); else waiting.push(go); }
+    if (!window.IntersectionObserver) { seen(); return; }
+    var io = new IntersectionObserver(function (e) { if (e[0].intersectionRatio > .5) { io.disconnect(); seen(); } }, { threshold: [.5] });
     io.observe(card);
   }
   window.Typer = { prep: prep, play: play, whenSeen: whenSeen };
