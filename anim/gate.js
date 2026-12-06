@@ -67,7 +67,8 @@
   }
   (function () { var e = $('p2'); if (e) { e.closest('.scr').style.display = 'none'; e.closest('.scr').classList.add('gone'); } })();   /* Zafaf cover page removed */
   apply();
-  var it = document.querySelector('#pI .itext'); if (it && window.Typer) Typer.whenSeen(it, $('pI'));   /* the introduction types itself in */
+  var it = document.querySelector('#pI .itext'); if (it && window.Typer) Typer.whenSeen(it, $('pI'));
+  var zt = document.getElementById('msgText'); if (zt && window.Typer) Typer.whenSeen(zt, $('pMsg'));   /* the Zafaf wording types itself in too */   /* the introduction types itself in */
   if (!code) { start(null); return; }
   var cached = null; try { cached = JSON.parse(sessionStorage.getItem('gd:' + code) || 'null'); } catch (e) {}
   if (cached) start(cached);

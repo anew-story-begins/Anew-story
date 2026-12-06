@@ -74,29 +74,48 @@ function fnRowOf(tab, code) {
   return 0;
 }
 function syncFns() {
-  var sh = guests(), last = sh.getLastRow(); if (last < 2) return;
-  var rows = sh.getRange(2, 1, last - 1, HEAD.length).getValues();
-  [['Walima', C.binv], ['Mehndi n Khato', C.minv]].forEach(function (f) {
-    var tab = fnTab(f[0]), keep = {};
-    rows.forEach(function (r) { if (String(r[C.name - 1]).trim() && r[C.code - 1] && yes(r[f[1] - 1])) keep[String(r[C.code - 1])] = true; });
-    for (var t = tab.getLastRow(); t >= 2; t--) { var tc = String(tab.getRange(t, F.code).getValue()); if (tc && !keep[tc]) tab.deleteRow(t); }
-    rows.forEach(function (r) {
-      var name = String(r[C.name - 1]).trim(), code = r[C.code - 1];
-      if (!name || !code || !yes(r[f[1] - 1])) return;
-      var at = fnRowOf(tab, code);
-      if (at) tab.getRange(at, F.name).setValue(name);
-      else tab.appendRow([name, code, 0, 0, 0, '', '', '', '', '', '']);
+  /* only one copy runs at a time: two quick edits used to add the same guest twice */
+  var lock = LockService.getDocumentLock(); if (!lock.tryLock(20000)) return;
+  try {
+    var sh = guests(), last = sh.getLastRow(); if (last < 2) return;
+    var rows = sh.getRange(2, 1, last - 1, HEAD.length).getValues();
+    [['Walima', C.binv], ['Mehndi n Khato', C.minv]].forEach(function (f) {
+      var tab = fnTab(f[0]), keep = {};
+      rows.forEach(function (r) { var nm = String(r[C.name - 1]).trim(), cd = String(r[C.code - 1]).trim(); if (nm && cd && yes(r[f[1] - 1])) keep[cd] = nm; });
+      /* remove guests no longer ticked, and any repeated rows (keeps the row that has an answer or numbers) */
+      var tl = tab.getLastRow(), seen = {}, del = [];
+      if (tl >= 2) {
+        var tv = tab.getRange(2, 1, tl - 1, FN_HEAD.length).getValues();
+        var score = function (r) { return (String(r[F.ans - 1]).trim() ? 2 : 0) + ((+r[F.l - 1] || +r[F.g - 1] || +r[F.c - 1]) ? 1 : 0); };
+        tv.forEach(function (r, i) {
+          var cd = String(r[F.code - 1]).trim();
+          if (!cd) { if (!String(r[F.name - 1]).trim()) return; del.push(i + 2); return; }
+          if (!(cd in keep)) { del.push(i + 2); return; }
+          if (cd in seen) { var j = seen[cd]; if (score(r) > score(tv[j])) { del.push(j + 2); seen[cd] = i; } else del.push(i + 2); }
+          else seen[cd] = i;
+        });
+        del.sort(function (x, y) { return y - x; }).forEach(function (row) { tab.deleteRow(row); });
+      }
+      /* add new guests and keep names up to date */
+      tl = tab.getLastRow();
+      var have = {};
+      if (tl >= 2) tab.getRange(2, 1, tl - 1, 2).getValues().forEach(function (r, i) { have[String(r[1]).trim()] = i + 2; });
+      Object.keys(keep).forEach(function (cd) {
+        if (have[cd]) { if (String(tab.getRange(have[cd], F.name).getValue()) !== keep[cd]) tab.getRange(have[cd], F.name).setValue(keep[cd]); }
+        else { tab.appendRow([keep[cd], cd, 0, 0, 0, '', '', '', '', '', '']); have[cd] = tab.getLastRow(); }
+      });
     });
-  });
+  } finally { lock.releaseLock(); }
 }
 // ticking Walima or Mehndi n Khato adds the guest to that tab straight away
 function onEdit(e) {
   try {
     var r = e && e.range; if (!r || r.getSheet().getName() !== 'Guests') return;
-    if (r.getColumn() <= C.minv && r.getLastColumn() >= C.zinv) { if (r.getRow() > 1) { makeLinksQuiet(); syncFns(); } }
+    /* ticking a function, or typing / changing a name, updates the Walima and Mehndi n Khato tabs */
+    if (r.getColumn() <= C.name && r.getLastColumn() >= C.zinv) { if (r.getLastRow() > 1) { makeLinksQuiet(); syncFns(); } }
   } catch (err) {}
 }
-function makeLinksQuiet() { var sh = guests(), last = sh.getLastRow(); if (last < 2) return; var rows = sh.getRange(2, C.name, last - 1, C.code - C.name + 1).getValues(); if (rows.some(function (r) { return String(r[0]).trim() && !r[C.code - C.name]; })) makeLinks(); }
+function makeLinksQuiet() { var lk = LockService.getScriptLock(); if (!lk.tryLock(20000)) return; try { var sh = guests(), last = sh.getLastRow(); if (last < 2) return; var rows = sh.getRange(2, C.name, last - 1, C.code - C.name + 1).getValues(); if (rows.some(function (r) { return String(r[0]).trim() && !r[C.code - C.name]; })) makeLinks(); } finally { lk.releaseLock(); } }
 
 function guests() {
   var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName('Guests');
