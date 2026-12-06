@@ -36,7 +36,7 @@
         var fired = false, fire = function () { if (fired) return; fired = true; removeEventListener('message', onm); play(el); },
           onm = function (e) { if (e.data && e.data.themeNow) fire(); };
         addEventListener('message', onm);
-        setTimeout(function () { try { window.parent.postMessage({ ws: 'ready' }, '*'); } catch (e) { fire(); } }, Math.max(delay, shownAt + 400 - Date.now()));
+        setTimeout(function () { try { window.parent.postMessage({ ws: 'ready' }, '*'); } catch (e) { fire(); } }, Math.max(0, shownAt + 100 - Date.now()));
         setTimeout(fire, wait + 6000);   /* never waits for ever */
         return;
       }

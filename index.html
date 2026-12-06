@@ -107,7 +107,7 @@ var WS=(function(){var on=false,A=null,fT=null,fx=null,fg=null,VOL=.3,FVOL=.045,
  function graph(){if(!fx&&!fbuild())return false;if(!mg){try{var src=fx.createMediaElementSource(au());mg=fx.createGain();mg.gain.value=0;src.connect(mg);mg.connect(fx.destination);au().volume=1}catch(e){mg=null}}return !!mg}
  /* called inside the tap: unlocks sound on every phone (iPhone included); music stays silent until start() */
  function prime(){graph();if(fx)fx.resume();var a=au(),pr=a.play();if(pr&&pr.catch)pr.catch(function(){});if(!mg){a.volume=0}}
- var fresh=true,lead=null;function start(){on=true;var a=au();if(fresh){fresh=false;try{a.pause();a.currentTime=0}catch(e){}watch();
+ var fresh=true,lead=null;function start(){on=true;var a=au();if(fresh){fresh=false;try{if(LEAD)a.pause();a.currentTime=0}catch(e){}watch();
    lead=setTimeout(function(){lead=null;if(on&&a.paused){var p2=a.play();if(p2&&p2.catch)p2.catch(function(){})}},LEAD)}   /* the soft opening starts a moment after the tap, so it ends right when the bow has opened */
   else if(a.paused&&!lead){var pr=a.play();if(pr&&pr.catch)pr.catch(function(){})}
   if(fx){fx.resume();if(mg){mg.gain.cancelScheduledValues(fx.currentTime);mg.gain.setValueAtTime(mg.gain.value,fx.currentTime);mg.gain.linearRampToValueAtTime(VOL,fx.currentTime+2)}else fade(VOL,1800);
@@ -118,7 +118,7 @@ var WS=(function(){var on=false,A=null,fT=null,fx=null,fg=null,VOL=.3,FVOL=.045,
  /* the song is the clock: the opening part plays during the bow, and the gold "A" of "A New Story Begins" is typed
     right as the opening chime fades out (3s), when the song jumps straight to its main theme (4.77s), skipping the silent gap. The card says when it is ready (ws:'ready'); if the card is
     still loading then, the music simply carries on (it never pauses) and the writing starts the moment the card is ready. */
- var cardReady=false,sent=false,held=false,skipped=false,wt=null,LEAD=1500,CUT=3.0;   /* CUT: where the opening chime has faded out (it is almost silent after 3s) */   /* the music never pauses */
+ var cardReady=false,sent=false,held=false,skipped=false,wt=null,LEAD=0,CUT=3.0;   /* CUT: where the opening chime has faded out (it is almost silent after 3s) */   /* the music never pauses */
  function tell(){document.querySelectorAll('iframe').forEach(function(f){try{f.contentWindow.postMessage({themeNow:1},'*')}catch(e){}})}
  function go(){if(sent)return;sent=true;clearInterval(wt);
   if(A&&on&&!A.paused){try{var t=A.currentTime;if(!skipped&&t>=CUT-.05&&t<4.64){skipped=true;A.currentTime=4.64}}catch(e){}}   /* only inside the silent gap: skips it, so the theme comes straight in */
