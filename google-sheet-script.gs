@@ -437,7 +437,7 @@ function clean(v, max) {
   var t = String(v || '').replace(/[\r\n]+/g, ' ').trim().slice(0, max || 200);
   return /^[=+\-@]/.test(t) ? "'" + t : t;
 }
-var SCRIPT_VERSION = '2026-12-06e';
+var SCRIPT_VERSION = '2026-12-06f';
 function reply(o) { o.ver = SCRIPT_VERSION; return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function findRow(sh, code) {
   code = String(code || '').trim(); if (!/^[a-z0-9]{6,12}$/.test(code)) return 0;
@@ -463,19 +463,19 @@ function doGet(e) {
   }
   if (p.action === 'guest') {
     var zd = fnDetails('zafaf') || {};   // the Zafaf date, time, venue and map from the Functions tab
-    var zg = zd.group || ''; delete zd.group;   // the group link goes only to invited guests
+    var zg = zd.group || ''; delete zd.group;   // the group link goes only to guests who accepted
     if (!row) return reply({ ok: false, zd: zd });
     var r = sh.getRange(row, 1, 1, HEAD.length).getValues()[0];
     var out = { ok: true, name: String(r[C.name - 1]), zafaf: zafafInvited(r), zd: zd };
-    if (out.zafaf) zd.group = zg;
     if (out.zafaf) { out.ladies = +r[C.ladies - 1] || 0; out.gents = +r[C.gents - 1] || 0; out.children = +r[C.children - 1] || 0; out.answer = String(r[C.answer - 1] || ''); }
+    if (out.zafaf && /accept/i.test(out.answer)) zd.group = zg;   // only guests who accepted can join the group
     [['barne', 'Walima', C.binv], ['mehndi', 'Mehndi n Khato', C.minv]].forEach(function (f) {   // only for guests ticked for that function
       if (!yes(r[f[2] - 1])) return;
       var tab = fnTab(f[1]), at = fnRowOf(tab, r[C.code - 1]); if (!at) { syncFns(); at = fnRowOf(tab, r[C.code - 1]); }
       var t = at ? tab.getRange(at, 1, 1, FN_HEAD.length).getValues()[0] : [];
       var d = fnDetails(f[1].toLowerCase()) || {};
       out[f[0]] = { ladies: +t[F.l - 1] || 0, gents: +t[F.g - 1] || 0, children: +t[F.c - 1] || 0, answer: String(t[F.ans - 1] || ''),
-        date: d.date || '', time: d.time || '', venue: d.venue || '', address: d.address || '', map: d.map || '', group: d.group || '' };
+        date: d.date || '', time: d.time || '', venue: d.venue || '', address: d.address || '', map: d.map || '', group: /accept/i.test(String(t[F.ans - 1] || '')) ? (d.group || '') : '' };   // group link only after accepting
     });
     return reply(out);
   }

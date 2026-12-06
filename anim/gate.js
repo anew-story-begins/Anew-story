@@ -4,7 +4,7 @@
 (function () {
   var SHEET = 'https://script.google.com/macros/s/AKfycbwuvZbekDX9aSiS2oF7AhW2mTzWxUNwgvqHwbuwOkm1-fpn_Bffhw7hJOFWpvNjJEWm/exec';
   function $(id) { return document.getElementById(id); }
-  var ORDER = ['m', 'z', 'b'], PAGES = { m: ['mP', 'mD', 'mR'], b: ['bP', 'bD', 'bR'], z: ['pMsg', 'p3', 'p4', 'p5'] };   /* the WhatsApp & reminders page is the last Zafaf page */
+  var ORDER = ['m', 'z', 'b'], PAGES = { m: ['mP', 'mR', 'mD'], b: ['bP', 'bR', 'bD'], z: ['pMsg', 'p4', 'p3'] };   /* the Stay Connected page is removed */   /* RSVP before the details and countdown */   /* the WhatsApp & reminders page is the last Zafaf page */
   var inv = { m: false, b: false, z: false }, opened = { m: true, b: true, z: true }   /* no card covers: the ribbon opening is the only intro */, known = false;
   function sec(id) { var e = $(id); return e && e.closest('.scr'); }
 
@@ -40,6 +40,8 @@
     });
     document.querySelectorAll('#menu .it[data-go]').forEach(function (b) { var s = sec(b.dataset.go); if (s) b.style.display = s.style.display === 'none' ? 'none' : ''; });
     indicators();
+    var list = visible(), br = $('astra'), lp = list.length && list[list.length - 1].querySelector('.ph');   /* Astra Creation logo at the end of the guest's last page */
+    if (br && lp && br.parentNode !== lp) lp.appendChild(br);
     window.dispatchEvent(new Event('resize'));
     if (window.ScrollTrigger) try { ScrollTrigger.refresh(); } catch (e) {}
   }
@@ -65,7 +67,7 @@
     opened.z = true;   /* no envelope cover on the Zafaf card */
     apply();
   }
-  (function () { var e = $('p2'); if (e) { e.closest('.scr').style.display = 'none'; e.closest('.scr').classList.add('gone'); } })();   /* Zafaf cover page removed */
+  ['p2', 'p5'].forEach(function (id) { var e = $(id); if (e) { e.closest('.scr').style.display = 'none'; e.closest('.scr').classList.add('gone'); } });   /* Zafaf cover and Stay Connected pages removed */   /* Zafaf cover page removed */
   apply();
   var it = document.querySelector('#pI .itext'); if (it && window.Typer) Typer.whenSeen(it, $('pI'));
   var zt = document.getElementById('msgText'); if (zt && window.Typer) Typer.whenSeen(zt, $('pMsg')); var zs = document.getElementById('zSig'); if (zs && window.Typer) Typer.whenSeen(zs, $('pMsg'), 9000);   /* the signature writes itself last */   /* the Zafaf wording types itself in too */   /* the introduction types itself in */

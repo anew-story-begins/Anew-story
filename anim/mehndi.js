@@ -102,7 +102,6 @@
     var m = $('mMap');
     if (B.map || B.venue || B.address) { m.href = B.map || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((B.venue + ' ' + B.address).trim())); m.style.display = ''; }
     else m.style.display = 'none';
-    var gw = $('mWa'); if (gw) { var gl = /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{10,}$/.test(B.group || '') ? B.group : ''; if (gl) { gw.href = gl; gw.style.display = ''; } else gw.style.display = 'none'; }   /* this function's WhatsApp group, from the sheet */
     var V = $('mtVenue'), D2 = $('mtDate'), T2 = $('mtTime');
     if (V && B.venue) V.textContent = B.venue + (B.address ? ', ' + B.address : ''); if (D2 && d) D2.textContent = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); if (T2 && B.time) T2.textContent = fmtTime(B.time);
     tick(); setInterval(tick, 1000);
@@ -137,6 +136,7 @@
       var q = 'g=' + code + '&action=rsvp_open&fn=mehndi&answer=' + att + '&gents=' + g + '&ladies=' + l + '&children=' + ch + '&name=' + encodeURIComponent(guestName);
       fetch(SHEET + '?' + q, { mode: 'no-cors' }).then(function () {
         btn.disabled = false;
+        setTimeout(function () { if (window.GJ) GJ.after('m', att); }, 0);   /* the group link, only after accepting */
         msg.textContent = { yes: 'Thank you! We can’t wait to celebrate the Mehndi & Khato with you.', maybe: 'Thank you. We hope you can make it to the Mehndi & Khato!', no: 'Thank you for letting us know. You will be missed!' }[att];
       }, function () { btn.disabled = false; msg.textContent = 'Could not send. Please check your internet and try again.'; });
     });
