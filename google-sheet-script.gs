@@ -49,10 +49,31 @@ function functionsTab() {
 }
 function fnDetails(name) {
   var sh = functionsTab(), last = sh.getLastRow(); if (last < 2) return null;
-  var rows = sh.getRange(2, 1, last - 1, 6).getDisplayValues();
-  for (var i = 0; i < rows.length; i++) if (String(rows[i][0]).trim().toLowerCase() === name)
-    return { date: clean(rows[i][1], 20), time: clean(rows[i][2], 10), venue: clean(rows[i][3], 120), address: clean(rows[i][4], 200), map: /^https:\/\//.test(rows[i][5]) ? String(rows[i][5]).slice(0, 500) : '' };
+  var rg = sh.getRange(2, 1, last - 1, 6), raw = rg.getValues(), rows = rg.getDisplayValues();
+  for (var i = 0; i < rows.length; i++) if (String(rows[i][0]).trim().toLowerCase().replace(/\s*&\s*/g, ' n ') === name)
+    return { date: normDate(raw[i][1], rows[i][1]), time: normTime(raw[i][2], rows[i][2]), venue: clean(rows[i][3], 120), address: clean(rows[i][4], 200), map: /^https:\/\//.test(String(rows[i][5]).trim()) ? String(rows[i][5]).trim().slice(0, 500) : '' };
   return null;
+}
+/* the date and time can be typed in any usual way (24/12/2026, 24 Dec 2026, 2026-12-24, 7:00 PM, 19:00, 7pm) */
+var MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function normDate(v, shown) {
+  var tz = SpreadsheetApp.getActive().getSpreadsheetTimeZone();
+  if (v instanceof Date && !isNaN(v)) return Utilities.formatDate(v, tz, 'yyyy-MM-dd');
+  var t = String(shown || v || '').trim(), m; if (!t) return '';
+  if ((m = /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/.exec(t))) return m[1] + '-' + pad2(+m[2]) + '-' + pad2(+m[3]);
+  if ((m = /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/.exec(t))) { var y = +m[3]; if (y < 100) y += 2000; return y + '-' + pad2(+m[2]) + '-' + pad2(+m[1]); }   // day first, as in Tanzania
+  if ((m = /(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]{3})[a-z]*,?\s+(\d{4})/i.exec(t)) && MON[m[2].toLowerCase()]) return m[3] + '-' + pad2(MON[m[2].toLowerCase()]) + '-' + pad2(+m[1]);
+  if ((m = /([a-z]{3})[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})/i.exec(t)) && MON[m[1].toLowerCase()]) return m[3] + '-' + pad2(MON[m[1].toLowerCase()]) + '-' + pad2(+m[2]);
+  return '';
+}
+function normTime(v, shown) {
+  if (v instanceof Date && !isNaN(v)) return Utilities.formatDate(v, SpreadsheetApp.getActive().getSpreadsheetTimeZone(), 'HH:mm');
+  var t = String(shown || v || '').trim().toLowerCase().replace(/\./g, ':'), m; if (!t) return '';
+  if (!(m = /^(\d{1,2})(?::(\d{2}))?\s*(am|pm|a|p)?/.exec(t))) return '';
+  var h = +m[1], mi = +(m[2] || 0), ap = m[3] || '';
+  if (ap.charAt(0) === 'p' && h < 12) h += 12; if (ap.charAt(0) === 'a' && h === 12) h = 0;
+  return h < 24 && mi < 60 ? pad2(h) + ':' + pad2(mi) : '';
 }
 function yes(v) { return v === true || /^(y|yes|true|1|✓|✔)$/i.test(String(v).trim()); }
 function zafafInvited(r) { return yes(r[C.zinv - 1]); }
@@ -412,9 +433,10 @@ function log(name, headers, row) {
 function doGet(e) {
   var p = (e && e.parameter) || {}, sh = guests(), row = findRow(sh, p.g || p.code);
   if (p.action === 'guest') {
-    if (!row) return reply({ ok: false });
+    var zd = fnDetails('zafaf') || {};   // the Zafaf date, time, venue and map from the Functions tab
+    if (!row) return reply({ ok: false, zd: zd });
     var r = sh.getRange(row, 1, 1, HEAD.length).getValues()[0];
-    var out = { ok: true, name: String(r[C.name - 1]), zafaf: zafafInvited(r) };
+    var out = { ok: true, name: String(r[C.name - 1]), zafaf: zafafInvited(r), zd: zd };
     if (out.zafaf) { out.ladies = +r[C.ladies - 1] || 0; out.gents = +r[C.gents - 1] || 0; out.children = +r[C.children - 1] || 0; out.answer = String(r[C.answer - 1] || ''); }
     [['barne', 'Walima', C.binv], ['mehndi', 'Mehndi n Khato', C.minv]].forEach(function (f) {   // only for guests ticked for that function
       if (!yes(r[f[2] - 1])) return;

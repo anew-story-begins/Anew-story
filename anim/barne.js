@@ -24,6 +24,9 @@
     window.dispatchEvent(new CustomEvent('cardsready', { detail: 'barne' }));
   }).catch(function () { window.dispatchEvent(new CustomEvent('cardsready', { detail: 'barne' })); });
 
+  /* the latest details from the sheet (fetched fresh every time the invitation opens) */
+  window.addEventListener('freshguest', function (e) { var d = e.detail; if (d && d.ok && d.barne && B) { B = d.barne; try { fillDetails(); } catch (x) {} } });
+
   function hideZafaf() {
     ['p2', 'pMsg', 'p3', 'p4', 'p5'].forEach(function (id) { var e = $(id); if (e) e.closest('.scr').style.display = 'none'; });
     document.querySelectorAll('#menu .it[data-go]').forEach(function (b) { if (!/^[bm][PDR]$/.test(b.dataset.go)) b.style.display = 'none'; });

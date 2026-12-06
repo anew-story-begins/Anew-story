@@ -18,6 +18,7 @@
     var T = prep(el); if (T.done) return; T.done = true;
     var red = matchMedia('(prefers-reduced-motion: reduce)').matches, n = T.chars.length;
     if (red || !window.gsap) { T.chars.forEach(function (c) { c.style.opacity = '1'; }); return; }
+    if (el.closest && el.closest('#pI') && window.parent !== window) { try { window.parent.postMessage({ ws: 'theme' }, '*'); } catch (e) {} }   /* the main song starts with the writing */
     var step = Math.min(.055, (total || 9) / n);
     T.chars.forEach(function (c, i) { gsap.fromTo(c, { opacity: 0, y: 2 }, { opacity: 1, y: 0, duration: .45, delay: i * step, ease: 'sine.out' }); });
   }

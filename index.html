@@ -96,7 +96,7 @@ function unlockSound(){
 
 /* ===== Background music + faint fountain: starts on the key tap, keeps playing inside the invitation ===== */
 var WS=(function(){var on=false,A=null,fT=null,fx=null,fg=null,VOL=.3,FVOL=.045,pref='on';try{pref=localStorage.getItem('fountainSound')||'on'}catch(e){}
- function au(){if(!A){A=new Audio('assets/song.mp3?v=1');A.loop=true;A.preload='none';A.volume=0}return A}
+ function au(){if(!A){A=new Audio('assets/song.mp3?v=2');A.loop=true;A.preload='auto';A.volume=0}return A}
  function fade(to,ms,done){var a=au();clearInterval(fT);var from=a.volume,t0=Date.now();fT=setInterval(function(){var k=Math.min(1,(Date.now()-t0)/ms);try{a.volume=from+(to-from)*k}catch(e){}if(k>=1){clearInterval(fT);if(done)done()}},50)}
  function fbuild(){var C=window.AudioContext||window.webkitAudioContext;if(!C)return false;fx=new C();fg=fx.createGain();fg.gain.value=0;fg.connect(fx.destination);
   var len=fx.sampleRate*4,buf=fx.createBuffer(1,len,fx.sampleRate),d=buf.getChannelData(0),last=0;for(var i=0;i<len;i++){var w=Math.random()*2-1;last=(last+.04*w)/1.04;d[i]=w*.5+last*3}
@@ -113,12 +113,14 @@ var WS=(function(){var on=false,A=null,fT=null,fx=null,fg=null,VOL=.3,FVOL=.045,
  function stop(){on=false;if(fx){var n=fx.currentTime;if(mg){mg.gain.cancelScheduledValues(n);mg.gain.setTargetAtTime(0,n,.1)}fg.gain.cancelScheduledValues(n);fg.gain.setTargetAtTime(0,n,.15)}
   if(A){if(mg)setTimeout(function(){if(!on)A.pause()},400);else fade(0,300,function(){if(!on)A.pause()})}}
  function setPref(v){pref=v;try{localStorage.setItem('fountainSound',v)}catch(e){}}
+ /* the main song comes in exactly when the intro starts writing (skips the quiet gap after the opening part) */
+ function theme(){if(!A||!on)return;try{var t=A.currentTime;var sk=A.seekable;if(t>3.6&&t<4.74&&sk&&sk.length&&sk.start(0)<=4.76&&sk.end(0)>=4.8)A.currentTime=4.76}catch(e){}}
  document.addEventListener('visibilitychange',function(){if(!A)return;if(document.hidden){A.pause();if(fx)fx.suspend()}else if(on){A.play().catch(function(){});if(fx)fx.resume()}});
- return{prime:prime,start:start,stop:stop,isOn:function(){return on},pref:function(){return pref},setPref:setPref}})();
+ return{prime:prime,start:start,stop:stop,theme:theme,isOn:function(){return on},pref:function(){return pref},setPref:setPref}})();
 window.weddingSound=WS;
 /* the invitation frame talks to this player by messages (works even if the browser treats the frame as a separate site) */
 addEventListener('message',function(e){var d=e.data;if(!d||typeof d!=='object'||!d.ws)return;
- if(d.ws==='start'){WS.setPref('on');WS.start()}else if(d.ws==='stop'){WS.setPref('off');WS.stop()}
+ if(d.ws==='theme'){WS.theme();return}if(d.ws==='start'){WS.setPref('on');WS.start()}else if(d.ws==='stop'){WS.setPref('off');WS.stop()}
  try{e.source.postMessage({wsState:true,on:WS.isOn(),pref:WS.pref()},'*')}catch(x){}});
 var preF=null;function openInvite(src,hidden){var f=document.createElement('iframe');f.src=src;if(hidden)f.style.visibility='hidden';f.title='Wedding invitation';f.setAttribute('allow','autoplay');
  f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483000;background:radial-gradient(circle at 50% 45%,#fffef8 0%,#fbf2dc 35%,#f3e3bf 75%,#ead3a2 100%)'+(hidden?';visibility:hidden':'');
