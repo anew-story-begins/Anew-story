@@ -48,11 +48,23 @@ function functionsTab() {
   return sh;
 }
 function fnDetails(name) {
-  var sh = functionsTab(), last = sh.getLastRow(); if (last < 2) return null;
-  var rg = sh.getRange(2, 1, last - 1, 6), raw = rg.getValues(), rows = rg.getDisplayValues();
-  for (var i = 0; i < rows.length; i++) if (String(rows[i][0]).trim().toLowerCase().replace(/\s*&\s*/g, ' n ') === name)
-    return { date: normDate(raw[i][1], rows[i][1]), time: normTime(raw[i][2], rows[i][2]), venue: clean(rows[i][3], 120), address: clean(rows[i][4], 200), map: /^https:\/\//.test(String(rows[i][5]).trim()) ? String(rows[i][5]).trim().slice(0, 500) : '' };
-  return null;
+  /* finds the function's row even if the row is named a little differently ("Mehndi & Khato", "Zafaf / Wedding"),
+     appears twice (the one with details wins) or the columns were moved (columns are found by their heading) */
+  var sh = functionsTab(), last = sh.getLastRow(), lc = Math.max(6, sh.getLastColumn()); if (last < 2) return null;
+  var head = sh.getRange(1, 1, 1, lc).getDisplayValues()[0].map(function (h) { return String(h).toLowerCase(); });
+  function col(words, dflt) { for (var j = 0; j < head.length; j++) for (var w = 0; w < words.length; w++) if (head[j].indexOf(words[w]) >= 0) return j; return dflt; }
+  var cD = col(['date'], 1), cT = col(['time'], 2), cM = col(['map', 'link', 'location'], 5), cA = col(['address'], 4), cV = col(['venue', 'place', 'hall'], 3);
+  var rg = sh.getRange(2, 1, last - 1, lc), raw = rg.getValues(), rows = rg.getDisplayValues();
+  var key = name.split(' ')[0], best = null, bestScore = -1;
+  for (var i = 0; i < rows.length; i++) {
+    var nm = String(rows[i][0]).trim().toLowerCase().replace(/\s*&\s*/g, ' n ');
+    if (!nm || (nm !== name && nm.indexOf(key) < 0)) continue;
+    var d = { date: normDate(raw[i][cD], rows[i][cD]), time: normTime(raw[i][cT], rows[i][cT]), venue: clean(rows[i][cV], 120), address: clean(rows[i][cA], 200),
+      map: /^https?:\/\//.test(String(rows[i][cM]).trim()) ? String(rows[i][cM]).trim().replace(/^http:/, 'https:').slice(0, 500) : '' };
+    var sc = (d.date ? 1 : 0) + (d.time ? 1 : 0) + (d.venue ? 1 : 0) + (d.address ? 1 : 0) + (d.map ? 1 : 0) + (nm === name ? .5 : 0);
+    if (sc > bestScore) { best = d; bestScore = sc; }
+  }
+  return best;
 }
 /* the date and time can be typed in any usual way (24/12/2026, 24 Dec 2026, 2026-12-24, 7:00 PM, 19:00, 7pm) */
 var MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
