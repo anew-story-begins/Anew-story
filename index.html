@@ -115,12 +115,12 @@ var WS=(function(){var on=false,A=null,fT=null,fx=null,fg=null,VOL=.3,FVOL=.045,
  function setPref(v){pref=v;try{localStorage.setItem('fountainSound',v)}catch(e){}}
  /* the main song comes in exactly with the first typed letter of the intro card:
     the opening chime plays, then the song waits in its short silent gap (4.2s to 4.7s) until the typing starts,
-    and the theme (it begins at 4.77s) starts the moment the first letter appears. */
+    and the theme (it begins at 4.77s) lands as the gold "A" of "A New Story Begins" appears. */
  var themed=false,hold=null,holdT=0;
  function watch(){clearInterval(hold);hold=setInterval(function(){if(themed||!A){clearInterval(hold);return}if(!on||A.paused)return;var t=A.currentTime;
    if(t>=4.62){if(!holdT)holdT=Date.now();if(Date.now()-holdT>9000||!canSeek(4.2,4.8)){themed=true;clearInterval(hold);return}try{A.currentTime=4.22}catch(e){}}},25)}
  function canSeek(a,b){try{var sk=A.seekable;for(var i=0;i<sk.length;i++)if(sk.start(i)<=a&&sk.end(i)>=b)return true}catch(e){}return false}
- function theme(){if(themed)return;themed=true;clearInterval(hold);if(!A||!on)return;try{if(A.currentTime<6&&canSeek(4.7,4.8))A.currentTime=4.72}catch(e){}if(A.paused){var pr=A.play();if(pr&&pr.catch)pr.catch(function(){})}}
+ function theme(){if(themed)return;themed=true;clearInterval(hold);if(!A||!on)return;try{if(A.currentTime<6&&canSeek(4.6,4.8))A.currentTime=4.64}catch(e){}if(A.paused){var pr=A.play();if(pr&&pr.catch)pr.catch(function(){})}}
  document.addEventListener('visibilitychange',function(){if(!A)return;if(document.hidden){A.pause();if(fx)fx.suspend()}else if(on){A.play().catch(function(){});if(fx)fx.resume()}});
  return{prime:prime,start:start,stop:stop,theme:theme,isOn:function(){return on},pref:function(){return pref},setPref:setPref}})();
 window.weddingSound=WS;
