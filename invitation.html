@@ -1048,7 +1048,7 @@ var wvis=true;if(window.IntersectionObserver)new IntersectionObserver(function(e
  requestAnimationFrame(tick)})();
 </script><script>/* keeps every card's wording inside the part of the card the phone shows (top, bottom and both sides) and clear of the
    Scroll button: the wording moves if needed, and only shrinks when it really cannot fit */
-(function(){var L=[['#pI .itext',null,16,12],['#mP .mtext',null,16,12],['#bP .btext',null,182,12],['#msgText',276,-44,80,138,1.12]];
+(function(){var L=[['#pI .itext',null,16,12],['#mP .mtext',null,16,12],['#bP .btext',null,150,12,70],['#msgText',276,-44,80,138,1.12]];
 function f(){L.forEach(function(d){var t=document.querySelector(d[0]);if(!t)return;var ph=t.closest('.ph'),sec=ph&&ph.closest('.scr');if(!sec||getComputedStyle(sec).display==='none')return;
  var r=ph.getBoundingClientRect();if(!r.height)return;var k=r.height/690,PW=ph.offsetWidth,vw=sec.clientWidth||innerWidth,vh=innerHeight,vcut=Math.max(0,(r.height-vh)/(2*k)),hcut=Math.max(0,(r.width-vw)/(2*k));
  t.style.scale='';t.style.transform='';t.style.transformOrigin='50% 50%';
@@ -1122,4 +1122,15 @@ addEventListener('resize',function(){setTimeout(f,80)});addEventListener('load',
  if(hi<lo)return;var need=hi-lo+30;if(t>=V0&&t+h<=V1&&need<=h)return;
  var box=Math.max(need,Math.min(h,V1-V0)),mid=(V0+V1)/2;b.style.setProperty('top',(mid-box/2).toFixed(1)+'px','important');b.style.setProperty('bottom',(690-mid-box/2).toFixed(1)+'px','important');
  if(box>V1-V0){b.style.transformOrigin='50% 50%';b.style.scale=((V1-V0)/box).toFixed(3)}})}
-addEventListener('resize',function(){setTimeout(f,90)});addEventListener('load',f);addEventListener('freshguest',function(){setTimeout(f,60)});var n=0,iv=setInterval(function(){f();if(++n>8)clearInterval(iv)},500);window.fitPanels=f})();</script></body></html>
+addEventListener('resize',function(){setTimeout(f,90)});addEventListener('load',f);addEventListener('freshguest',function(){setTimeout(f,60)});var n=0,iv=setInterval(function(){f();if(++n>8)clearInterval(iv)},500);window.fitPanels=f})();</script><script>/* a short, gentle swipe moves to the next or previous card (the page used to spring back unless the swipe passed half a screen) */
+(function(){var y0=0,x0=0,s0=0,t0=0,on=0,busy=0,de=document.documentElement;
+function secs(){return [].slice.call(document.querySelectorAll('.scr')).filter(function(s){return s.offsetHeight>0})}
+function skip(t){return !t||!t.closest||t.closest('input,textarea,select,#astraPop,#menu,.pop,.modal,[data-noswipe]')}
+addEventListener('touchstart',function(e){if(e.touches.length!==1||busy||skip(e.target)){on=0;return}on=1;y0=e.touches[0].clientY;x0=e.touches[0].clientX;s0=scrollY;t0=Date.now()},{passive:true});
+addEventListener('touchend',function(e){if(!on)return;on=0;var c=e.changedTouches[0];if(!c)return;var dy=y0-c.clientY,dx=x0-c.clientX;
+ if(Math.abs(dy)<36||Math.abs(dx)>Math.abs(dy)||Date.now()-t0>1500)return;
+ var L=secs();if(!L.length)return;var i=0,b=1e9;L.forEach(function(s,k){var d=Math.abs(s.offsetTop-s0);if(d<b){b=d;i=k}});
+ var j=Math.max(0,Math.min(L.length-1,i+(dy>0?1:-1)));if(j===i)return;var top=L[j].offsetTop;
+ setTimeout(function(){if(Math.abs(scrollY-top)<4)return;busy=1;de.style.scrollSnapType='none';scrollTo({top:top,behavior:'smooth'});
+  var n=0,iv=setInterval(function(){if(Math.abs(scrollY-top)<2||++n>40){clearInterval(iv);scrollTo(0,top);de.style.scrollSnapType='';busy=0}},25)},30)},{passive:true});
+})();</script></body></html>
